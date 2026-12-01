@@ -14,8 +14,10 @@
   <link rel="stylesheet" href="advisor.css">
   <!-- Version info block, hidden-course tags, and the nav-only landing views -->
   <link rel="stylesheet" href="extras.css">
-  <!-- Guest Speaker Videos tab -->
+  <!-- Guest Speakers Videos tab -->
   <link rel="stylesheet" href="guest-speakers.css">
+  <!-- Badge hover tooltips + Farm Closet -->
+  <link rel="stylesheet" href="farm-closet.css">
 </head>
 <body>
 
@@ -123,7 +125,7 @@
       <div class="feature-card accent">
         <span class="fc-num">02</span>
         <h3>XP &amp; Leveling</h3>
-        <p>Earn XP for every video, article, and quiz. Climb from Chick all the way to Goat.</p>
+        <p>Earn XP for every video, article, and quiz. Climb from Chick all the way to Goat, and spend your Farm Tokens dressing up your animal.</p>
       </div>
       <div class="feature-card">
         <span class="fc-num">03</span>
@@ -248,7 +250,7 @@
       </div>
 
       <div class="team-card">
-        <img src="Bettyheadshot.png" alt="Betty Huang">
+        <img src="IMG_4775.jpeg" alt="Betty Huang">
         <h3>Betty Huang</h3>
         <span>Co-Founder &amp; Marketing Specialist</span>
         <p>
@@ -262,10 +264,25 @@
       </div>
 
       <div class="team-card">
+        <img src="B979F9D8-2EEF-4347-92F3-FA292E0430FA.JPG" alt="Nikhil Krishnan">
+        <h3>Nikhil Krishnan</h3>
+        <span>ICDC Specialist</span>
+        <p>Nikhil is a senior at Foothill High School in Pleasanton, CA, and has achieved top honors in DECA, earning 1st place at ICDC 2026 in Project Management Career Development. He has also received several awards at both NorCal CDC and California DECA’s SCDC for Retail Merchandising Series (RMS) roleplays.</p>
+      </div>
+
+      <div class="team-card">
         <img src="/copy_34D240E5-9A58-46E1-A06A-C79C5363A22F_Original.jpeg" alt="Ariella Nazanin">
         <h3>Ariella Nazanin</h3>
         <span>PFL Course Developer</span>
         <p>Ariella is a junior at West Ranch High School in Santa Clarita, CA, where she serves as the Co-VP of Marketing for West Ranch DECA. She is a Top 5 finalist in Principles of Entrepreneurship (PEN) at SoCal CDC and, through founding Financial Futures, has experience leading financial literacy education for youth. She uses this experience to create engaging and accessible resources that strengthen members’ financial knowledge and support their success in DECA competition. Connect with her on Instagram @deca.ariella!</p>
+      </div>
+
+      <div class="team-card">
+        <img src=" " alt="Dev Chakraborty">
+        <h3>Dev Chakraborty</h3>
+        <span>Director of Outreach </span>
+        <p>Dev is a junior at Foothill High School in Pleasanton, CA, and serves as the Administrative
+        Assistant of Foothill DECA. He has competed in AAM and received finalist at NorCal CDC 2026.</p>
       </div>
 
       <div class="team-card">
@@ -275,29 +292,6 @@
         <p>Viraaj is a sophomore at Amador Valley High School in Pleasanton, CA, where he serves as Amador DECA's Director of Business Academy, providing over 40 members with internship opportunities and helping members excel in competition. This year, he qualified for ICDC in VBC Fashion, earning 2nd place in the Western Region and 3rd place nationally. Previously competing with Harker DECA, he qualified for ICDC in Hospitality and Tourism Professional Selling, alongside earning 5th place in Entrepreneurship Innovation Plan and 7th place in Principles of Marketing at Silicon Valley DECA's SVCDC 2026.</p>
       </div>
 
-      <div class="team-card">
-        <img src="B979F9D8-2EEF-4347-92F3-FA292E0430FA.JPG" alt="Nikhil Krishnan">
-        <h3>Nikhil Krishnan</h3>
-        <span>ICDC Specialist</span>
-        <p>Nikhil is a senior at Foothill High School in Pleasanton, CA, and has achieved top honors in DECA, earning 1st place at ICDC 2026 in Project Management Career Development. He has also received several awards at both NorCal CDC and California DECA’s SCDC for Retail Merchandising Series (RMS) roleplays.</p>
-      </div>
-
-      <div class="team-card">
-        <img src="IMG_3502.jpeg" alt="">
-        <h3>Arshia Sharda</h3>
-        <span>Director of Course Development</span>
-        <p>Arshia is a junior at Granada High School in Livermore, CA, and serves as Granada DECA's VP of Career Development. She runs weekly roleplay practices and built the chapter's website with its own competition prep hub. She also trains first-time competitors and manages all conference prep. Arshia was an ICDC finalist in EIP. She also earned 1st place on the PEN exam at NorCal, commended for SCDC exam, and was named Granada DECA's chapter MVP last year. Connect with her at @deca_sharda.</p>
-      </div>
-      
-      <div class="team-card">
-        <img src=" " alt="Dev Chakraborty">
-        <h3>Dev Chakraborty</h3>
-        <span>Director of Outreach </span>
-        <p>Dev is a junior at Foothill High School in Pleasanton, CA, and serves as the Administrative
-        Assistant of Foothill DECA. He has competed in AAM and received finalist at NorCal CDC 2026.</p>
-      </div>
-
-      
     </div>
   </section>
 
@@ -613,6 +607,12 @@
         Profile
       </button>
 
+      <!-- Farm Closet: spend Farm Tokens to dress up your animal.
+           Rendered by farm-closet.js, which wraps showTab. -->
+      <button class="nav-btn" onclick="showTab('closet')" id="nav-closet">
+        Farm Closet
+      </button>
+
       <button class="nav-btn" onclick="showTab('planner')" id="nav-planner">
         Study Planner
       </button>
@@ -762,7 +762,7 @@
           <div class="widget">
             <div class="widget-header"><span>Farm Badges</span></div>
             <div class="badges-grid" id="dashBadges"></div>
-            <p class="badge-msg" id="badgeMsg">Complete lessons to earn your first badge!</p>
+            <p class="badge-msg" id="badgeMsg">Complete lessons to earn your first badge! Hover a badge to see how to earn it.</p>
           </div>
         </div>
       </div>
@@ -898,6 +898,14 @@
         <div class="widget-header"><span>Completed Lessons</span></div>
         <div id="completedLessonsList" class="completed-list"></div>
       </div>
+    </div>
+
+    <!-- ===== FARM CLOSET =====
+         Everything in here is rendered by farm-closet.js. -->
+    <div id="closet" class="tab-content hidden">
+      <h1>Farm Closet</h1>
+      <p class="page-sub">Every XP you earn is a Farm Token. Spend them on hats, glasses, and more to dress up your animal.</p>
+      <div id="closetContent"></div>
     </div>
 
     <!-- ===== STUDY PLANNER ===== -->
@@ -1072,6 +1080,10 @@
      reuses its Firebase app, and wraps showTab. -->
 <script type="module" src="guest-speakers.js"></script>
 
+<!-- Badge hover tooltips + Farm Closet (Farm Tokens, dress-up character).
+     Loads after script.js and wraps showTab; script.js needs no change. -->
+<script type="module" src="farm-closet.js"></script>
+
 <!-- Bulk roleplay import (Admin > Roleplays). Loads after script.js and
      reuses its Firebase app; script.js needs no change. -->
 <script type="module" src="roleplay-import.js"></script>
@@ -1088,7 +1100,6 @@
         <script src="f4g-questions-ent.js"></script>
         <script type="module" src="f4g-import-ent.js"></script>
         <script type="module" src="f4g-import-clusters.js"></script>
-        <script type="module" src="f4g-undo-ent-import.js"></script>
         <script type="module" src="f4g-import-questions.js"></script>
 
 <script src="f4g-video-previews.js"></script>

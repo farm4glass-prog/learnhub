@@ -3,7 +3,7 @@
    Uses the site's own tokens (--blue, --muted, glass cards) so it matches.
    ========================================================================= */
 
-/* ---------- badge tooltips ---------- */
+/* ---------- badge tooltip ---------- */
 .f4g-tip {
   position: fixed; z-index: 9999; max-width: 250px; padding: 12px 14px;
   border-radius: 14px; background: #0a1a2b; color: #fff;

@@ -4,13 +4,13 @@
 //   - Badge hover text matches the real badge rules in script.js.
 //   - Tokens: 1 per XP earned. Spending never lowers XP or level.
 //   - Purchases save to Firestore at users/{uid}/closet/state (needs the rule
-//     in the instructions), with localStorage as a backup if the write fails.
+//     in firestore.rules), with localStorage as a backup if the write fails.
 // =========================================================================
 import { getApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
-const app = getApp(); //hi
+const app = getApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
 

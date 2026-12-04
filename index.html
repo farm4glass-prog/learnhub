@@ -629,11 +629,7 @@
         Analytics
       </button>
 
-      <button class="nav-btn active" onclick="showTab('krillion')" id="nav-dashboard">
-        Dashboard
-      </button>
-
-      <button class="nav-btn hidden" onclick="showTab('kpi')" id="nav-krillion">
+      <button class="nav-btn" onclick="showTab('kpi')" id="nav-krillion">
         Krillion
       </button>
 
@@ -688,6 +684,7 @@
       <span>Farm4Glass</span>
     </div>
 
+    
     <!-- ===== DASHBOARD ===== -->
     <div id="dashboard" class="tab-content active">
       <div class="dash-header">
@@ -762,6 +759,13 @@
             <p class="streak-msg" id="streakMsg">Start your streak today!</p>
           </div>
 
+          <!-- ===== KRILLION ===== -->
+    <div id="krillion" class="tab-content hidden">
+      <h1>Krillion</h1>
+        <p class="page-sub">Daily DECA challenge. Guess what other students said!</p>
+      <div id="krillionGame"></div>
+    </div>
+          
           <!-- BADGES WIDGET -->
           <div class="widget">
             <div class="widget-header"><span>Farm Badges</span></div>

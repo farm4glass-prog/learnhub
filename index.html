@@ -18,6 +18,9 @@
   <link rel="stylesheet" href="guest-speakers.css">
   <!-- Badge hover tooltips + Farm Closet -->
   <link rel="stylesheet" href="farm-closet.css">
+  <!-- Krillion (DECA edition) styles. Skip this link if you paste krillion.css
+       into the end of style.css instead. -->
+  <link rel="stylesheet" href="krillion.css">
 </head>
 <body>
 
@@ -1089,9 +1092,9 @@
      app script.js sets up, and wraps showTab once that exists. -->
 <script type="module" src="advisor.js"></script>
 
-<!-- Guest Speaker Videos. Same deal as advisor.js: loads after script.js,
-     reuses its Firebase app, and wraps showTab. -->
-<script type="module" src="guest-speakers.js"></script>
+<!-- Guest Speaker Videos now lives inside script.js, so the separate
+     guest-speakers.js file is no longer loaded here. Loading both made two
+     copies fight over the same tab. -->
 
 <!-- Badge hover tooltips + Farm Closet (Farm Tokens, dress-up character).
      Loads after script.js and wraps showTab; script.js needs no change. -->

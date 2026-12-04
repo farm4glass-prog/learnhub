@@ -109,14 +109,22 @@ async function currentDay() {
   const auto = utcDay();
   try {
     const snap = await getDoc(doc(db, "krillionConfig", "current"));
-    const d = snap.exists() ? snap.data().day : null;
-    if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d > auto) return d;
+    const data = snap.exists() ? snap.data() : null;
+    const d = data ? data.day : null;
+    if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      if (data.exact === true) return d;   // admin pinned an exact day (can be in the past)
+      if (d > auto) return d;              // early release: later day wins
+    }
   } catch (e) { /* no override, use the automatic day */ }
   return auto;
 }
 
 function nextDayLabel(day) {
   return new Date(Date.parse(day + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+}
+
+function prevDayLabel(day) {
+  return new Date(Date.parse(day + "T00:00:00Z") - 86400000).toISOString().slice(0, 10);
 }
 
 function mulberry32(seed) {
@@ -390,8 +398,14 @@ async function renderHome() {
         <p>The game is on <strong>${esc(day)}</strong>. "Release next dive" moves everyone to a fresh set of seven prompts and an empty board right now. The 8 AM Pacific reset keeps working after that.</p>
         <div class="kr-actions">
           <button class="kr-play" data-act="release" data-day="${esc(day)}">Release next dive</button>
+          <button class="kr-ghost" data-act="backday" data-day="${esc(day)}">Go back one day</button>
           <button class="kr-ghost" data-act="unrelease">Back to automatic</button>
         </div>
+        <div class="kr-actions" style="margin-top:10px">
+          <input type="date" id="krPickDay" value="${esc(day)}">
+          <button class="kr-ghost" data-act="setday">Set this exact day</button>
+        </div>
+        <p>"Go back one day" and "Set this exact day" pin the game to that date and pause the 8 AM reset until you click "Back to automatic".</p>
       </section>` : ""}
 
       <div class="kr-disclaimer">An unofficial, fan-made game inspired by the daily trivia game Krillion. Not affiliated with Krillion or with DECA Inc.</div>
@@ -410,6 +424,22 @@ async function releaseNext(day) {
   } catch (e) {
     console.error("Krillion: couldn't release the next dive. Publish the updated firestore.rules:", e);
     alert("Couldn't release. Check that the updated firestore.rules are published.");
+    return;
+  }
+  renderHome();
+}
+
+async function pinDay(day, msg) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return alert("Pick a valid date.");
+  if (!confirm(msg)) return;
+  try {
+    await setDoc(doc(db, "krillionConfig", "current"), {
+      day, exact: true, by: auth.currentUser?.email || "", at: serverTimestamp()
+    });
+    window.f4gNotice && window.f4gNotice("Day set", `Krillion is now on ${day}.`);
+  } catch (e) {
+    console.error("Krillion: couldn't set the day. Publish the updated firestore.rules:", e);
+    alert("Couldn't set the day. Check that the updated firestore.rules are published.");
     return;
   }
   renderHome();
@@ -744,6 +774,8 @@ function wire() {
     else if (act === "skip") { const i = document.getElementById("krInput"); if (i) i.value = ""; submit(); }
     else if (act === "release") releaseNext(btn.dataset.day || utcDay());
     else if (act === "unrelease") clearRelease();
+    else if (act === "backday") { const d = prevDayLabel(btn.dataset.day || utcDay()); pinDay(d, `Move everyone back to ${d}?`); }
+    else if (act === "setday") { const d = (document.getElementById("krPickDay") || {}).value; pinDay(d, `Pin the game to ${d}?`); }
     else if (act === "copy") copyResult();
     else if (act === "home") renderHome();
     else if (act === "retry" && lastResult) saveDaily(lastResult);

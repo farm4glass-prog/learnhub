@@ -18,6 +18,8 @@
          "unmatched" holds answers that didn't match the list, so you can read
          them in the Firebase console and add real answers to the prompt bank.
 
+   The daily reset happens at 8:00 AM Pacific time (America/Los_Angeles).
+
    Prompts live in krillion-prompts.js.
    ========================================================================= */
 
@@ -82,8 +84,20 @@ function lev(a, b, max) {
   return prev[b.length];
 }
 
+// The game "day" rolls over at 8:00 AM Pacific (PST in winter, PDT in summer).
+// The name is kept as utcDay so every caller keeps working unchanged.
 function utcDay(d = new Date()) {
-  return d.toISOString().slice(0, 10);
+  const p = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(d).reduce((o, x) => (o[x.type] = x.value, o), {});
+
+  // Pacific wall-clock time treated as UTC, then pushed back 8 hours so the
+  // date only advances at 8 AM.
+  const wall = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  return new Date(wall - 8 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
 function mulberry32(seed) {
@@ -321,7 +335,7 @@ async function renderHome() {
             <button class="kr-ghost" data-act="free">Free dive</button>
           </div>
           <div class="kr-hero-note">${played
-            ? "You've done today's dive. A fresh one drops at midnight UTC. Free dives never run out."
+            ? "You've done today's dive. A fresh one drops at 8 AM Pacific. Free dives never run out."
             : "One scored dive a day, the same seven prompts for everyone. Free dives are practice and don't count."}</div>
         </div>
         <div class="kr-gauge" aria-hidden="true"><span></span><span></span><span></span><span></span></div>

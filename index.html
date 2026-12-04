@@ -625,12 +625,14 @@
         Practice Exams
       </button>
 
-      <button class="nav-btn" onclick="showTab('analytics')" id="nav-analytics">
-        Analytics
+      <!-- Krillion sits right under the Practice tabs. Rendered by
+           krillion.js, which wraps showTab. -->
+      <button class="nav-btn" onclick="showTab('krillion')" id="nav-krillion">
+        Krillion
       </button>
 
-      <button class="nav-btn" onclick="showTab('kpi')" id="nav-krillion">
-        Krillion
+      <button class="nav-btn" onclick="showTab('analytics')" id="nav-analytics">
+        Analytics
       </button>
 
       <button class="nav-btn" onclick="showTab('calendar')" id="nav-calendar">
@@ -759,13 +761,6 @@
             <p class="streak-msg" id="streakMsg">Start your streak today!</p>
           </div>
 
-          <!-- ===== KRILLION ===== -->
-    <div id="krillion" class="tab-content hidden">
-      <h1>Krillion</h1>
-        <p class="page-sub">Daily DECA challenge. Guess what other students said!</p>
-      <div id="krillionGame"></div>
-    </div>
-          
           <!-- BADGES WIDGET -->
           <div class="widget">
             <div class="widget-header"><span>Farm Badges</span></div>
@@ -939,6 +934,16 @@
       <div id="practiceExamsContent"></div>
     </div>
 
+    <!-- ===== KRILLION =====
+         Top-level tab (a sibling of the others, NOT nested inside the
+         dashboard). Everything in #krillionContent is rendered by krillion.js,
+         which looks for exactly that id. -->
+    <div id="krillion" class="tab-content hidden">
+      <h1>Krillion</h1>
+      <p class="page-sub">Daily DECA challenge. Guess what other students said!</p>
+      <div id="krillionContent"></div>
+    </div>
+
     <!-- ===== PERFORMANCE ANALYTICS ===== -->
     <div id="analytics" class="tab-content hidden">
       <h1>Performance Analytics</h1>
@@ -1091,6 +1096,13 @@
 <!-- Badge hover tooltips + Farm Closet (Farm Tokens, dress-up character).
      Loads after script.js and wraps showTab; script.js needs no change. -->
 <script type="module" src="farm-closet.js"></script>
+
+<!-- Krillion (DECA edition). The prompt bank is a plain script that must load
+     BEFORE krillion.js (it sets window.KRILLION_PROMPTS). krillion.js is a
+     module that loads after script.js, reuses its Firebase app, and wraps
+     showTab. -->
+<script src="krillion-prompts.js"></script>
+<script type="module" src="krillion.js"></script>
 
 <!-- Bulk roleplay import (Admin > Roleplays). Loads after script.js and
      reuses its Firebase app; script.js needs no change. -->

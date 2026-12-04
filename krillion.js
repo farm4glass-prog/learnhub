@@ -27,7 +27,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, collection, getDocs, query, where, limit,
-  writeBatch, increment, serverTimestamp
+  writeBatch, increment, serverTimestamp, setDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
 const app = getApp();
@@ -98,6 +98,25 @@ function utcDay(d = new Date()) {
   // date only advances at 8 AM.
   const wall = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
   return new Date(wall - 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+const ADMIN_EMAIL = "farm4glass@gmail.com";
+
+// The day the game is actually on. Normally the 8 AM Pacific day, but the
+// admin can "release" the next dive early by writing krillionConfig/current.
+// Whichever is later wins, so the automatic reset still works afterward.
+async function currentDay() {
+  const auto = utcDay();
+  try {
+    const snap = await getDoc(doc(db, "krillionConfig", "current"));
+    const d = snap.exists() ? snap.data().day : null;
+    if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d > auto) return d;
+  } catch (e) { /* no override, use the automatic day */ }
+  return auto;
+}
+
+function nextDayLabel(day) {
+  return new Date(Date.parse(day + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
 }
 
 function mulberry32(seed) {
@@ -287,8 +306,9 @@ async function renderHome() {
   }
 
   const token = ++homeToken;
-  const day = utcDay();
   el.innerHTML = `<div class="kr-loading">Loading today's dive...</div>`;
+  const day = await currentDay();
+  if (token !== homeToken || game) return;
 
   const [playR, boardR, mineR] = await Promise.allSettled([
     getDoc(doc(db, "krillionPlays", `${user.uid}_${day}`)),
@@ -309,6 +329,7 @@ async function renderHome() {
   const best = scores.length ? Math.max(...scores) : 0;
   const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
 
+  const isAdminUser = (user.email || "").toLowerCase() === ADMIN_EMAIL;
   const myRank = board.findIndex(x => x.uid === user.uid);
   const rows = board.slice(0, 10).map((x, i) => `
     <div class="kr-row ${x.uid === user.uid ? "you" : ""}">
@@ -363,9 +384,47 @@ async function renderHome() {
         <p>Every answer you give is also something to learn: when the dive ends you can see every accepted answer for each prompt.</p>
       </details>
 
+      ${isAdminUser ? `
+      <section class="widget kr-admin">
+        <div class="widget-header"><span>Admin: release controls</span><span class="widget-badge">${esc(day)}</span></div>
+        <p>The game is on <strong>${esc(day)}</strong>. "Release next dive" moves everyone to a fresh set of seven prompts and an empty board right now. The 8 AM Pacific reset keeps working after that.</p>
+        <div class="kr-actions">
+          <button class="kr-play" data-act="release" data-day="${esc(day)}">Release next dive</button>
+          <button class="kr-ghost" data-act="unrelease">Back to automatic</button>
+        </div>
+      </section>` : ""}
+
       <div class="kr-disclaimer">An unofficial, fan-made game inspired by the daily trivia game Krillion. Not affiliated with Krillion or with DECA Inc.</div>
     </div>
   `;
+}
+
+async function releaseNext(day) {
+  const next = nextDayLabel(day);
+  if (!confirm(`Release the next dive now? Everyone moves to ${next}.`)) return;
+  try {
+    await setDoc(doc(db, "krillionConfig", "current"), {
+      day: next, by: auth.currentUser?.email || "", at: serverTimestamp()
+    });
+    window.f4gNotice && window.f4gNotice("Released", `Krillion is now on ${next}.`);
+  } catch (e) {
+    console.error("Krillion: couldn't release the next dive. Publish the updated firestore.rules:", e);
+    alert("Couldn't release. Check that the updated firestore.rules are published.");
+    return;
+  }
+  renderHome();
+}
+
+async function clearRelease() {
+  if (!confirm("Go back to the automatic 8 AM Pacific schedule?")) return;
+  try {
+    await deleteDoc(doc(db, "krillionConfig", "current"));
+  } catch (e) {
+    console.error("Krillion: couldn't clear the release:", e);
+    alert("Couldn't clear it. Check that the updated firestore.rules are published.");
+    return;
+  }
+  renderHome();
 }
 
 /* -------------------------------------------------------------------- play */
@@ -376,9 +435,9 @@ async function startGame(mode) {
   const el = mount();
   if (!el) return;
 
-  const day = utcDay();
-  const prompts = mode === "daily" ? dailyPrompts(day) : freePrompts();
   el.innerHTML = `<div class="kr-loading">Diving in...</div>`;
+  const day = await currentDay();
+  const prompts = mode === "daily" ? dailyPrompts(day) : freePrompts();
 
   const crowd = await loadCrowd(prompts.map(p => p.id));
   if (!document.getElementById("krillion")?.classList.contains("active")) return;
@@ -632,7 +691,7 @@ async function viewDaily() {
   el.innerHTML = `<div class="kr-loading">Loading your dive...</div>`;
 
   try {
-    const day = utcDay();
+    const day = await currentDay();
     const snap = await getDoc(doc(db, "krillionPlays", `${user.uid}_${day}`));
     if (!snap.exists()) return renderHome();
     const d = snap.data();
@@ -683,6 +742,8 @@ function wire() {
     else if (act === "viewdaily") viewDaily();
     else if (act === "submit") submit();
     else if (act === "skip") { const i = document.getElementById("krInput"); if (i) i.value = ""; submit(); }
+    else if (act === "release") releaseNext(btn.dataset.day || utcDay());
+    else if (act === "unrelease") clearRelease();
     else if (act === "copy") copyResult();
     else if (act === "home") renderHome();
     else if (act === "retry" && lastResult) saveDaily(lastResult);

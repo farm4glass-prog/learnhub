@@ -1,11 +1,11 @@
 /* =========================================================================
-   FARM4GLASS — FIRST-LOGIN TOUR
+   FARM4GLASS — FIRST-LOGIN TOUR  (updated for the condensed sidebar)
    Self-contained. Injects its own CSS. No changes to style.css, and one
    script tag in index.html.
 
    INSTALL
    -------
-   Add this line before </body> in index.html, AFTER script.js:
+   Already linked before </body> in index.html, AFTER script.js:
 
        <script src="f4g-tour.js"></script>
 
@@ -13,26 +13,18 @@
    lands in the portal it runs the tour. It runs once per person and then
    never again unless they replay it.
 
-   OPTIONAL — tie it to the Firebase uid instead of the email on screen.
-   Anywhere in script.js after sign-in:
-
-       F4GTour.maybeStart(user.uid);
-
-   Calling that disables the auto-start for the session, so there is no
-   chance of it firing twice.
+   WHAT CHANGED
+   ------------
+   The sidebar now folds Roleplay, Exams, Analytics, Farm Closet, Krillion,
+   Games, Leaderboard, Calendar and Blog inside groups. A step that points at
+   one of those unfolds its group first, then highlights the button, and the
+   groups the tour opened fold back up when it ends.
 
    OTHER CONTROLS
    --------------
        F4GTour.start();              // replay now (e.g. a Profile button)
        F4GTour.reset();              // clear the "seen" flag, for testing
        F4GTour.hasSeen();            // true / false
-
-   HOW IT ANCHORS
-   --------------
-   Each step points at your existing sidebar buttons by id (#nav-dashboard,
-   #nav-courses, and so on), with a text match as backup. On phones the
-   sidebar is off-canvas, so steps show as centred cards instead — the copy
-   still walks through everything in order.
    ========================================================================= */
 
 (function () {
@@ -63,16 +55,22 @@
       text: ['courses']
     },
     {
-      title: 'Leaderboard',
-      body: 'See who is at the top on XP, streaks and lessons, and how your chapter is doing.',
-      sel: ['#nav-leaderboard'],
-      text: ['leaderboard']
+      title: 'Guest Speakers',
+      body: 'Recorded talks from ICDC champions and finalists, with what they actually did to place.',
+      sel: ['#nav-speakers'],
+      text: ['guest speakers']
     },
     {
-      title: 'Profile',
-      body: 'Set your events, your association and your chapter. If your chapter or association partners with us, enter your partnership code here to unlock the extra features.',
-      sel: ['#nav-profile'],
-      text: ['profile']
+      title: 'Practice Material: Roleplay',
+      body: 'Roleplay prompts sorted by instructional area for your event. Work through them out loud and on the clock.',
+      sel: ['#nav-roleplays'],
+      text: ['roleplay', 'practice roleplays', 'roleplays']
+    },
+    {
+      title: 'Practice Material: Exams',
+      body: 'Practice exams for your cluster, split by District, Association and ICDC level.',
+      sel: ['#nav-practiceExams'],
+      text: ['exams', 'practice exams']
     },
     {
       title: 'Study Planner',
@@ -81,25 +79,49 @@
       text: ['study planner', 'planner']
     },
     {
-      title: 'Practice Roleplays',
-      body: 'Roleplay prompts sorted by instructional area for your event. Work through them out loud and on the clock.',
-      sel: ['#nav-roleplays'],
-      text: ['practice roleplays', 'roleplays']
+      title: 'Profile',
+      body: 'Set your events, your association and your chapter. If your chapter or association partners with us, enter your partnership code here to unlock the extra features.',
+      sel: ['#nav-profile'],
+      text: ['profile']
     },
     {
-      title: 'Analytics',
+      title: 'Profile: Analytics',
       body: 'How your DECA prep is going, unit by unit, plus the areas worth putting your next hour into.',
       sel: ['#nav-analytics'],
       text: ['analytics']
     },
     {
-      title: 'Calendar',
+      title: 'Profile: Farm Closet',
+      body: 'Every XP is a Farm Token. Spend them on hats, glasses and more to dress up your animal.',
+      sel: ['#nav-closet'],
+      text: ['farm closet']
+    },
+    {
+      title: 'Play Center: Krillion',
+      body: 'A daily DECA trivia dive. The rarer your answer, the more meters you earn.',
+      sel: ['#nav-krillion'],
+      text: ['krillion']
+    },
+    {
+      title: 'Play Center: Games',
+      body: 'Daily word and logic puzzles built from DECA and business vocabulary. Win to build a streak.',
+      sel: ['#nav-games'],
+      text: ['games']
+    },
+    {
+      title: 'More: Leaderboard',
+      body: 'See who is at the top on XP, streaks and lessons, and how your chapter is doing.',
+      sel: ['#nav-leaderboard'],
+      text: ['leaderboard']
+    },
+    {
+      title: 'More: Calendar',
       body: 'Your association calendar alongside the DECA Inc. dates and deadlines.',
       sel: ['#nav-calendar'],
       text: ['calendar']
     },
     {
-      title: 'Blog',
+      title: 'More: Blog',
       body: 'Articles, updates and tips from the Farm4Glass team.',
       sel: ['#nav-blog'],
       text: ['blog']
@@ -175,6 +197,8 @@
 
   var root = null, scrim = null, spot = null, card = null;
   var i = 0, target = null, lastFocus = null, currentKey = null;
+  var openedGroups = [];      // groups the tour unfolded, folded back at the end
+  var settleTimer = null;
 
   function injectCSS() {
     if (document.getElementById('f4gt-css')) return;
@@ -192,13 +216,39 @@
     return st.visibility !== 'hidden' && st.display !== 'none' && st.opacity !== '0';
   }
 
+  // A button inside a folded sidebar group is invisible. Unfold its group so
+  // the spotlight has something to land on. Returns true if it opened one.
+  function revealGroup(el) {
+    var g = el && el.closest ? el.closest('.nav-group') : null;
+    if (!g || g.classList.contains('open')) return false;
+    g.classList.add('open');
+    var head = g.querySelector('.nav-group-btn');
+    if (head) head.setAttribute('aria-expanded', 'true');
+    if (openedGroups.indexOf(g) < 0) openedGroups.push(g);
+    return true;
+  }
+
+  function foldOpened() {
+    openedGroups.forEach(function (g) {
+      // leave open the group holding the page the student is actually on
+      if (g.querySelector('.nav-btn.active')) return;
+      g.classList.remove('open');
+      var head = g.querySelector('.nav-group-btn');
+      if (head) head.setAttribute('aria-expanded', 'false');
+    });
+    openedGroups = [];
+  }
+
   function findTarget(step) {
     if (window.innerWidth <= MOBILE_MAX) return null;
     var j, el;
     if (step.sel) {
       for (j = 0; j < step.sel.length; j++) {
         el = document.querySelector(step.sel[j]);
-        if (el && onScreen(el)) return el;
+        if (el) {
+          if (revealGroup(el)) scheduleSettle();
+          if (onScreen(el)) return el;
+        }
       }
     }
     if (step.text) {
@@ -207,11 +257,20 @@
         var t = (cands[j].textContent || '').trim().toLowerCase();
         if (!t || t.length > 28) continue;
         for (var k = 0; k < step.text.length; k++) {
-          if (t === step.text[k] && onScreen(cands[j])) return cands[j];
+          if (t === step.text[k]) {
+            if (revealGroup(cands[j])) scheduleSettle();
+            if (onScreen(cands[j])) return cands[j];
+          }
         }
       }
     }
     return null;
+  }
+
+  // The group slides open over ~0.3s; re-aim the spotlight once it has settled.
+  function scheduleSettle() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(place, 340);
   }
 
   function place() {
@@ -347,6 +406,8 @@
   function end() {
     if (!root) return;
     markSeen(currentKey);
+    clearTimeout(settleTimer);
+    foldOpened();
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', place);
     window.removeEventListener('scroll', place, true);
@@ -365,12 +426,7 @@
     try { return !!localStorage.getItem(KEY_PREFIX + (key || 'guest')); } catch (e) { return false; }
   }
 
-  /* ---------------- Auto-start ----------------
-     Watches #portal. The moment it stops being .hidden, the student is
-     signed in, so we wait for the dashboard to render and then run.
-     A key is built from whatever identifies them: the Firebase uid if
-     script.js exposes one, otherwise the email printed on the Profile
-     tab, otherwise a shared "guest" key on this device.                */
+  /* ---------------- Auto-start ---------------- */
 
   function autoKey() {
     try {

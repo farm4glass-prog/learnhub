@@ -23,6 +23,9 @@
   <link rel="stylesheet" href="krillion.css">
   <!-- GAMES: styles for the Games tab (Word Guess, Connections, etc.) -->
   <link rel="stylesheet" href="games.css">
+  <!-- CONDENSED SIDEBAR: expandable groups. Keep this LAST so it wins over
+       the older .nav-btn rules in style.css. -->
+  <link rel="stylesheet" href="sidebar-groups.css">
 </head>
 <body>
 
@@ -595,6 +598,12 @@
       <span class="logo-text">Farm4Glass</span>
     </div>
 
+    <!-- CONDENSED SIDEBAR
+         Seven top-level items. Anything inside a .nav-group folds open under
+         its header. Every button keeps its original id (nav-roleplays,
+         nav-closet, nav-krillion, ...), so showTab() highlights the right one
+         with no change to script.js. sidebar-groups.js opens the group that
+         holds the page you're on. -->
     <div class="sidebar-nav">
       <button class="nav-btn active" onclick="showTab('dashboard')" id="nav-dashboard">
         Dashboard
@@ -604,61 +613,87 @@
         Courses
       </button>
 
-      <button class="nav-btn" onclick="showTab('leaderboard')" id="nav-leaderboard">
-        Leaderboard
+      <!-- Guest Speaker Videos. Rendered by guest-speakers.js, which wraps
+           showTab — script.js needs no change for this tab. -->
+      <button class="nav-btn" onclick="showTab('speakers')" id="nav-speakers">
+        Guest Speakers
       </button>
 
-      <button class="nav-btn" onclick="showTab('profile')" id="nav-profile">
-        Profile
-      </button>
-
-      <!-- Farm Closet: spend Farm Tokens to dress up your animal.
-           Rendered by farm-closet.js, which wraps showTab. -->
-      <button class="nav-btn" onclick="showTab('closet')" id="nav-closet">
-        Farm Closet
-      </button>
+      <!-- PRACTICE MATERIAL: just a folder, no page of its own -->
+      <div class="nav-group" id="group-practice">
+        <button type="button" class="nav-group-btn" aria-expanded="false">
+          Practice Material
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('roleplays')" id="nav-roleplays">
+            Roleplay
+          </button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('practiceExams')" id="nav-practiceExams">
+            Exams
+          </button>
+        </div></div>
+      </div>
 
       <button class="nav-btn" onclick="showTab('planner')" id="nav-planner">
         Study Planner
       </button>
 
-      <button class="nav-btn" onclick="showTab('roleplays')" id="nav-roleplays">
-        Practice Roleplays
-      </button>
+      <!-- PROFILE: a page AND a folder. Clicking it opens your profile and
+           unfolds Analytics + Farm Closet underneath. -->
+      <div class="nav-group" id="group-profile">
+        <button type="button" class="nav-btn nav-group-btn" data-goto="profile" id="nav-profile" aria-expanded="false">
+          Profile
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('analytics')" id="nav-analytics">
+            Analytics
+          </button>
+          <!-- Farm Closet: spend Farm Tokens to dress up your animal.
+               Rendered by farm-closet.js, which wraps showTab. -->
+          <button class="nav-btn nav-sub-btn" onclick="showTab('closet')" id="nav-closet">
+            Farm Closet
+          </button>
+        </div></div>
+      </div>
 
-      <button class="nav-btn" onclick="showTab('practiceExams')" id="nav-practiceExams">
-        Practice Exams
-      </button>
+      <!-- PLAY CENTER: Krillion (rendered by krillion.js) and Games (rendered
+           by games.js into #games-root). Neither needs a script.js change. -->
+      <div class="nav-group" id="group-play">
+        <button type="button" class="nav-group-btn" aria-expanded="false">
+          Play Center
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('krillion')" id="nav-krillion">
+            Krillion
+          </button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('games')" id="nav-games">
+            Games
+          </button>
+        </div></div>
+      </div>
 
-      <!-- Krillion sits right under the Practice tabs. Rendered by
-           krillion.js, which wraps showTab. -->
-      <button class="nav-btn" onclick="showTab('krillion')" id="nav-krillion">
-        Krillion
-      </button>
-
-      <!-- GAMES: DECA-themed word and logic puzzles. Rendered by games.js
-           into #games-root; script.js needs no change for this tab. -->
-      <button class="nav-btn" onclick="showTab('games')" id="nav-games">
-        Games
-      </button>
-
-      <button class="nav-btn" onclick="showTab('analytics')" id="nav-analytics">
-        Analytics
-      </button>
-
-      <button class="nav-btn" onclick="showTab('calendar')" id="nav-calendar">
-        Calendar
-      </button>
-
-      <!-- Guest Speaker Videos. Rendered by guest-speakers.js, which wraps
-           showTab — script.js needs no change for this tab. -->
-      <button class="nav-btn" onclick="showTab('speakers')" id="nav-speakers">
-        Guest Speaker Videos
-      </button>
-
-      <button class="nav-btn" onclick="showTab('blog')" id="nav-blog">
-        Blog
-      </button>
+      <!-- MORE: the three pages that weren't in the new list. Delete this whole
+           block if you'd rather they disappear from the sidebar. -->
+      <div class="nav-group" id="group-more">
+        <button type="button" class="nav-group-btn" aria-expanded="false">
+          More
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('leaderboard')" id="nav-leaderboard">
+            Leaderboard
+          </button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('calendar')" id="nav-calendar">
+            Calendar
+          </button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('blog')" id="nav-blog">
+            Blog
+          </button>
+        </div></div>
+      </div>
 
       <button class="nav-btn hidden" onclick="showTab('prepared')" id="nav-prepared">
         Prepared Event AI
@@ -1126,6 +1161,11 @@
      Both are plain scripts, and games.js mounts itself into #games-root. -->
 <script src="games-data.js"></script>
 <script src="games.js"></script>
+
+<!-- CONDENSED SIDEBAR: opens/closes the groups and unfolds the one holding the
+     page you're on. Plain script; it only watches the buttons' classes, so it
+     doesn't matter that it runs before the modules above finish loading. -->
+<script src="sidebar-groups.js"></script>
 
 <!-- Bulk roleplay import (Admin > Roleplays). Loads after script.js and
      reuses its Firebase app; script.js needs no change. -->

@@ -23,9 +23,42 @@
   <link rel="stylesheet" href="krillion.css">
   <!-- GAMES: styles for the Games tab (Word Guess, Connections, etc.) -->
   <link rel="stylesheet" href="games.css">
-  <!-- CONDENSED SIDEBAR: expandable groups. Keep this LAST so it wins over
-       the older .nav-btn rules in style.css. -->
-  <link rel="stylesheet" href="sidebar-groups.css">
+  <!-- CONDENSED SIDEBAR: expandable groups + blue text for the light sidebar.
+       Keep this LAST so it wins over the older .nav-btn rules in style.css.
+       (If you'd rather keep your old filename, change this back to
+       sidebar-groups.css and paste the new CSS into that file.) -->
+  <link rel="stylesheet" href="sidebar-condensed.css">
+
+  <!-- SIDEBAR FIX: forces the nav text blue no matter what other stylesheet
+       says. Safe to delete once sidebar-condensed.css is confirmed working. -->
+  <style>
+    #portal .sidebar .nav-btn,
+    #portal .sidebar .nav-group-btn,
+    #portal .sidebar .nav-sub-btn {
+      color: #0f5f8c !important;
+      -webkit-text-fill-color: #0f5f8c !important;
+      opacity: 1 !important;
+      font-weight: 700 !important;
+    }
+    #portal .sidebar .nav-btn:hover,
+    #portal .sidebar .nav-group-btn:hover {
+      background: rgba(22,125,181,.12) !important;
+      color: #0a1a2b !important;
+      -webkit-text-fill-color: #0a1a2b !important;
+    }
+    #portal .sidebar .nav-btn.active,
+    #portal .sidebar .nav-group-btn.active {
+      background: linear-gradient(135deg, #4a96d2, #2a5f8f) !important;
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+    }
+    #portal .sidebar .nav-chevron { stroke: #0f5f8c !important; opacity: 1 !important; }
+    #portal .sidebar .nav-sub-inner { border-left-color: rgba(15,95,140,.3) !important; }
+    #portal .sidebar .nav-btn.advisor-btn {
+      color: #92400e !important;
+      -webkit-text-fill-color: #92400e !important;
+    }
+  </style>
 </head>
 <body>
 

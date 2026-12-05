@@ -21,6 +21,8 @@
   <!-- Krillion (DECA edition) styles. Skip this link if you paste krillion.css
        into the end of style.css instead. -->
   <link rel="stylesheet" href="krillion.css">
+  <!-- GAMES: styles for the Games tab (Word Guess, Connections, etc.) -->
+  <link rel="stylesheet" href="games.css">
 </head>
 <body>
 
@@ -634,6 +636,12 @@
         Krillion
       </button>
 
+      <!-- GAMES: DECA-themed word and logic puzzles. Rendered by games.js
+           into #games-root; script.js needs no change for this tab. -->
+      <button class="nav-btn" onclick="showTab('games')" id="nav-games">
+        Games
+      </button>
+
       <button class="nav-btn" onclick="showTab('analytics')" id="nav-analytics">
         Analytics
       </button>
@@ -947,6 +955,13 @@
       <div id="krillionContent"></div>
     </div>
 
+    <!-- ===== GAMES =====
+         Top-level tab. games.js mounts the hub and all seven puzzles into
+         #games-root on page load (progress and streaks live in localStorage). -->
+    <div id="games" class="tab-content hidden">
+      <div id="games-root"></div>
+    </div>
+
     <!-- ===== PERFORMANCE ANALYTICS ===== -->
     <div id="analytics" class="tab-content hidden">
       <h1>Performance Analytics</h1>
@@ -1106,6 +1121,11 @@
      showTab. -->
 <script src="krillion-prompts.js"></script>
 <script type="module" src="krillion.js"></script>
+
+<!-- GAMES: puzzle data must load BEFORE games.js (it sets window.F4G_GAME_DATA).
+     Both are plain scripts, and games.js mounts itself into #games-root. -->
+<script src="games-data.js"></script>
+<script src="games.js"></script>
 
 <!-- Bulk roleplay import (Admin > Roleplays). Loads after script.js and
      reuses its Firebase app; script.js needs no change. -->

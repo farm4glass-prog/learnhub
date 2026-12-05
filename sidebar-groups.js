@@ -1,17 +1,33 @@
 /* =========================================================================
-   FARM4GLASS — CONDENSED SIDEBAR
-   Plain script, loaded at the bottom of index.html. script.js needs no change:
-   every item inside a group keeps its id (nav-roleplays, nav-closet, ...), so
-   showTab() still highlights the right button on its own. This file only:
-     1. opens / closes the groups when a header is clicked
-     2. opens the group that holds the page you navigate to
-     3. marks the group header when one of its items is the active page
+   FARM4GLASS — CONDENSED SIDEBAR  v2
+   Plain script at the bottom of index.html. script.js needs no change.
+
+   1. Folds groups open / closed on a header click.
+   2. Opens the group that holds the page you navigate to.
+   3. Keeps the sidebar in the right order, even if another script or old CSS
+      tries to move the buttons into LEARN / PLAN / PRACTICE sections.
    ========================================================================= */
 
 (function () {
+  // The one true order. Groups are listed by their wrapper id.
+  var TOP = [
+    'nav-dashboard', 'nav-courses', 'nav-speakers',
+    'group-practice', 'nav-planner', 'group-profile', 'group-play', 'group-more',
+    'nav-prepared', 'nav-advisor', 'nav-admin'
+  ];
+  var SUB = {
+    'group-practice': ['nav-roleplays', 'nav-practiceExams'],
+    'group-profile':  ['nav-analytics', 'nav-closet'],
+    'group-play':     ['nav-krillion', 'nav-games'],
+    'group-more':     ['nav-leaderboard', 'nav-calendar', 'nav-blog']
+  };
+
   function init() {
     var nav = document.querySelector('#portal .sidebar-nav');
     if (!nav) return;
+
+    // Group headers become real .nav-btn pills so they match your theme.
+    nav.querySelectorAll('.nav-group-btn').forEach(function (h) { h.classList.add('nav-btn'); });
 
     function setOpen(group, open) {
       group.classList.toggle('open', open);
@@ -19,14 +35,29 @@
       if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    // Header clicks.
-    //  - Headers with data-goto (Profile) are a page AND a group: the first
-    //    click goes to the page and opens the group; clicking again while
-    //    you're on that page folds it.
-    //  - Every other header just opens / closes.
+    /* ---- keep the order right ---- */
+    function arrange(parent, ids) {
+      var els = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+      var now = Array.prototype.filter.call(parent.children, function (c) { return els.indexOf(c) > -1; });
+      var ok = now.length === els.length && now.every(function (c, i) { return c === els[i]; });
+      if (!ok) els.forEach(function (el) { parent.appendChild(el); });
+    }
+    function enforce() {
+      arrange(nav, TOP);
+      Object.keys(SUB).forEach(function (gid) {
+        var g = document.getElementById(gid);
+        var inner = g && g.querySelector('.nav-sub-inner');
+        if (inner) arrange(inner, SUB[gid]);
+      });
+    }
+
+    /* ---- header clicks ----
+       Capture phase on the nav, so the click never reaches the older handler
+       that closes the phone drawer (a header should just fold, not close it). */
     nav.addEventListener('click', function (e) {
       var head = e.target.closest('.nav-group-btn');
       if (!head || !nav.contains(head)) return;
+      e.stopPropagation();
 
       var group = head.closest('.nav-group');
       var goto = head.getAttribute('data-goto');
@@ -34,7 +65,7 @@
 
       if (goto) {
         if (head.classList.contains('active')) {
-          setOpen(group, !isOpen);
+          setOpen(group, !isOpen);              // already on that page: just fold
         } else {
           if (typeof window.showTab === 'function') window.showTab(goto);
           setOpen(group, true);
@@ -42,10 +73,9 @@
       } else {
         setOpen(group, !isOpen);
       }
-    });
+    }, true);
 
-    // Follow whatever showTab() highlights. The group only auto-opens when the
-    // active page CHANGES, so collapsing a group you're sitting in stays put.
+    /* ---- follow the active page ---- */
     var lastActive = null;
     function syncActive() {
       var active = nav.querySelector('.nav-btn.active');
@@ -62,12 +92,17 @@
       }
     }
 
-    new MutationObserver(syncActive).observe(nav, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class']
+    function refresh() { enforce(); syncActive(); }
+
+    new MutationObserver(refresh).observe(nav, {
+      subtree: true, childList: true,
+      attributes: true, attributeFilter: ['class']
     });
-    syncActive();
+
+    refresh();
+    // other scripts finish wiring the sidebar a moment after load
+    setTimeout(refresh, 400);
+    setTimeout(refresh, 1500);
   }
 
   if (document.readyState !== 'loading') init();

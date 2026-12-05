@@ -67,3 +67,46 @@
 @media (prefers-reduced-motion: reduce) {
   .nav-sub, .nav-sub-inner, .nav-chevron, .nav-group-btn { transition: none !important; }
 }
+
+
+/* ===== FORCE SIDEBAR TEXT BLUE ===== */
+#portal .sidebar .nav-btn,
+#portal .sidebar .nav-group-btn,
+#portal .sidebar .nav-sub-btn {
+  color: #0f5f8c !important;
+  -webkit-text-fill-color: #0f5f8c !important;
+  opacity: 1 !important;
+  font-weight: 700 !important;
+}
+
+#portal .sidebar .nav-btn:hover,
+#portal .sidebar .nav-group-btn:hover {
+  background: rgba(22,125,181,.12) !important;
+  color: #0a1a2b !important;
+  -webkit-text-fill-color: #0a1a2b !important;
+}
+
+/* active page = blue pill with white text, like Dashboard */
+#portal .sidebar .nav-btn.active,
+#portal .sidebar .nav-group-btn.active {
+  background: linear-gradient(135deg, #4a96d2, #2a5f8f) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* chevron + sub-item rail */
+#portal .sidebar .nav-chevron { stroke: #0f5f8c !important; opacity: 1 !important; }
+#portal .sidebar .nav-sub-inner { border-left-color: rgba(15,95,140,.3) !important; }
+
+/* remove any fade/mask that could be washing out the list */
+#portal .sidebar,
+#portal .sidebar-nav {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* keep Admin amber */
+#portal .sidebar .nav-btn.advisor-btn {
+  color: #92400e !important;
+  -webkit-text-fill-color: #92400e !important;
+}

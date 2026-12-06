@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="krillion.css">
   <!-- GAMES: styles for the Games tab (Word Guess, Connections, etc.) -->
   <link rel="stylesheet" href="games.css">
+  <!-- FARM CHALLENGE: styles for the Winter Harvest challenge tab + dashboard banner -->
+  <link rel="stylesheet" href="farm-challenge.css">
   <!-- CONDENSED SIDEBAR: expandable groups + blue text for the light sidebar.
        Keep this LAST so it wins over the older .nav-btn rules in style.css. -->
   <link rel="stylesheet" href="sidebar-groups.css">
@@ -689,14 +691,19 @@
         </div></div>
       </div>
 
-      <!-- PLAY CENTER: Krillion (rendered by krillion.js) and Games (rendered
-           by games.js into #games-root). Neither needs a script.js change. -->
+      <!-- PLAY CENTER: Krillion (rendered by krillion.js), Games (rendered
+           by games.js into #games-root), and the Farm Challenge (rendered by
+           farm-challenge.js). None of them need a script.js change. -->
       <div class="nav-group" id="group-play">
         <button type="button" class="nav-group-btn" aria-expanded="false">
           Play Center
           <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="nav-sub"><div class="nav-sub-inner">
+          <!-- Farm Challenge: Dec 12 - Jan 18 leaderboard game. -->
+          <button class="nav-btn nav-sub-btn" onclick="showTab('challenge')" id="nav-challenge">
+            Farm Challenge
+          </button>
           <button class="nav-btn nav-sub-btn" onclick="showTab('krillion')" id="nav-krillion">
             Krillion
           </button>
@@ -773,6 +780,10 @@
         </div>
         <button class="barn-btn" onclick="showTab('courses')">Enter the Barn →</button>
       </div>
+
+      <!-- FARM CHALLENGE banner. Filled in by farm-challenge.js; stays empty
+           (and invisible) when there's nothing to show. -->
+      <div id="challengeBanner"></div>
 
       <div class="stats-grid">
         <div class="stat-card">
@@ -988,6 +999,16 @@
       <div id="closetContent"></div>
     </div>
 
+    <!-- ===== FARM CHALLENGE =====
+         Top-level tab (a sibling of the others). Everything in
+         #challengeContent is rendered by farm-challenge.js, which looks for
+         exactly that id. -->
+    <div id="challenge" class="tab-content hidden">
+      <h1>Farm Challenge</h1>
+      <p class="page-sub">A five-week study game. Register free, grow your plot, and compete for a $25 gift card.</p>
+      <div id="challengeContent"></div>
+    </div>
+
     <!-- ===== STUDY PLANNER ===== -->
     <div id="planner" class="tab-content hidden">
       <h1>Study Planner</h1>
@@ -1180,6 +1201,10 @@
 <!-- Badge hover tooltips + Farm Closet (Farm Tokens, dress-up character).
      Loads after script.js and wraps showTab; script.js needs no change. -->
 <script type="module" src="farm-closet.js"></script>
+
+<!-- FARM CHALLENGE (The Winter Harvest). Loads after script.js, reuses its
+     Firebase app, and wraps showTab; script.js needs no change. -->
+<script type="module" src="farm-challenge.js"></script>
 
 <!-- Krillion (DECA edition). The prompt bank is a plain script that must load
      BEFORE krillion.js (it sets window.KRILLION_PROMPTS). krillion.js is a

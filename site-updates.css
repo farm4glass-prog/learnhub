@@ -130,7 +130,11 @@
   color: #4a6c8c; margin-bottom: 6px;
 }
 .wr-optional { font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .75; }
-.wr-field input[type="text"], .wr-field input[type="email"], .wr-field input[type="url"], .wr-field select, .wr-field textarea {
+.wr-field input[type="text"],
+.wr-field input[type="email"],
+.wr-field input[type="url"],
+.wr-field select,
+.wr-field textarea {
   width: 100%; padding: 12px 14px; border: 1.5px solid rgba(15,95,140,.18); border-radius: 14px;
   background: #fff; font-family: inherit; font-size: 15px; color: var(--text); outline: none;
   transition: border-color .2s, box-shadow .2s;
@@ -139,19 +143,11 @@
 .wr-field input:focus, .wr-field select:focus, .wr-field textarea:focus {
   border-color: var(--blue); box-shadow: 0 0 0 4px rgba(22,125,181,.14);
 }
+.wr-field input::placeholder, .wr-field textarea::placeholder { color: #8aa3bb; }
 
-.wr-upload {
-  display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; cursor: pointer;
-  padding: 16px 18px; border: 2px dashed rgba(15,95,140,.25); border-radius: 16px;
-  background: var(--bg); font-family: inherit; transition: border-color .2s, background .2s;
-}
-.wr-upload:hover { border-color: var(--blue); background: #f0f9ff; }
-.wr-upload.has-file { border-style: solid; border-color: var(--green); background: #f0fdf4; }
-.wr-upload-main { font-size: 15px; font-weight: 800; color: #0a1a2b; word-break: break-all; }
-.wr-upload-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+.wr-hint { font-size: 12.5px; line-height: 1.5; color: #4a6c8c; margin: 7px 0 0; }
+.wr-hint strong { color: #0a1a2b; }
 
-.wr-progress { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-.wr-progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--blue-light)); transition: width .2s; }
 .wr-error {
   background: #fee2e2; border: 1.5px solid #fca5a5; color: #991b1b;
   border-radius: 14px; padding: 12px 16px; font-size: 13.5px; line-height: 1.5; margin-bottom: 14px;

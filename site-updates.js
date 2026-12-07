@@ -285,4 +285,65 @@ async function openInbox() {
   try {
     const snap = await getDocs(query(collection(db, "writtenReviews"), orderBy("submittedAt", "desc"), limit(100)));
     const rows = snap.docs.map(d => d.data());
-    if (!rows.length) { body.innerHTML = `<p class="wr-sub">No submissions
+    if (!rows.length) { body.innerHTML = `<p class="wr-sub">No submissions yet.</p>`; return; }
+
+    body.innerHTML = rows.map(r => {
+      const subject = encodeURIComponent(`Feedback on your ${r.eventName} written`);
+      const linkOk = typeof r.fileUrl === "string" && /^https:\/\//.test(r.fileUrl);
+      return `
+        <div class="wr-row ${r.status === "reviewed" ? "done" : ""}">
+          <div class="wr-row-main">
+            <div class="wr-row-title">${esc(r.name)} <span>· ${esc(r.eventName)}</span></div>
+            <div class="wr-row-meta">${esc(r.association)} · ${esc(r.email)} · ${esc(new Date(r.submittedAt).toLocaleString())}</div>
+            ${r.comments ? `<div class="wr-row-comments">${esc(r.comments)}</div>` : ""}
+          </div>
+          <div class="wr-row-actions">
+            ${linkOk ? `<a class="admin-btn-sm" href="${esc(r.fileUrl)}" target="_blank" rel="noopener">Open link</a>` : ""}
+            <a class="admin-btn-sm ghost" href="mailto:${esc(r.email)}?subject=${subject}">Email feedback</a>
+            ${r.status === "reviewed"
+              ? `<span class="wr-badge">Reviewed</span>`
+              : `<button class="admin-btn-sm ghost" data-reviewed="${esc(r.id)}">Mark reviewed</button>`}
+          </div>
+        </div>`;
+    }).join("");
+
+    body.querySelectorAll("[data-reviewed]").forEach(b => b.addEventListener("click", async () => {
+      try {
+        await updateDoc(doc(db, "writtenReviews", b.dataset.reviewed), { status: "reviewed" });
+        openInbox();
+      } catch (err) { console.error(err); alert("Couldn't update that — check the console."); }
+    }));
+  } catch (err) {
+    console.error("Couldn't load submissions:", err);
+    body.innerHTML = `<p class="wr-sub">Couldn't load submissions. Publish the Firestore rule for "writtenReviews" and check the console.</p>`;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   DASHBOARD CARD
+   ------------------------------------------------------------------------ */
+
+function renderDashboardCard(user) {
+  const slot = $("writtenReviewCard");
+  if (!slot) return;
+  slot.innerHTML = `
+    <div class="wr-card">
+      <div class="wr-card-text">
+        <div class="wr-card-title">Free written event review</div>
+        <div class="wr-card-sub">Get feedback from an ICDC finalist. Submit at least 3 days before your deadline and we'll email you your feedback.</div>
+      </div>
+      <div class="wr-card-btns">
+        <button type="button" class="btn-primary" id="wrOpenBtn">Submit Written for Review</button>
+        ${isAdminUser(user) ? `<button type="button" class="admin-btn-sm ghost" id="wrInboxBtn">View submissions</button>` : ""}
+      </div>
+    </div>`;
+  $("wrOpenBtn").addEventListener("click", openModal);
+  $("wrInboxBtn")?.addEventListener("click", openInbox);
+}
+
+onAuthStateChanged(auth, user => {
+  if (user) renderDashboardCard(user);
+  else { const slot = $("writtenReviewCard"); if (slot) slot.innerHTML = ""; closeModal(); }
+});
+
+initLanding();

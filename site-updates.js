@@ -6,10 +6,10 @@
    1. Farm Challenge announcement popup on the landing page
    2. "Sign Up" buttons for the free written-event help section
    3. Dashboard card + "Submit Written for Review" form (students)
+      -> students paste a Google Drive link (no Firebase Storage needed)
    4. Submissions inbox (admin only)
 
-   Needs: Firebase Storage turned on, plus the Firestore + Storage rules
-   from the notes (collection "writtenReviews", folder "writtenReviews/").
+   Needs: the Firestore rules for collection "writtenReviews".
    ========================================================================= */
 
 import { getApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
@@ -17,18 +17,12 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import {
   getFirestore, doc, setDoc, updateDoc, collection, getDocs, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
-import {
-  getStorage, ref, uploadBytesResumable, getDownloadURL
-} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-storage.js";
 
 const app = getApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
-const storage = getStorage(app);
 
 const ADMIN_EMAILS = ["farm4glass@gmail.com"];
-const MAX_MB = 25;
-const ALLOWED_EXT = ["pdf", "doc", "docx"];
 
 const WRITTEN_EVENTS = {
   "Business Operations Research": [
@@ -68,6 +62,7 @@ function esc(s) {
 }
 const isAdminUser = u => !!u && ADMIN_EMAILS.includes(u.email);
 const $ = id => document.getElementById(id);
+const isDriveLink = s => /^https:\/\/(drive|docs)\.google\.com\/\S+$/.test(s) && s.length <= 2000;
 
 /* ------------------------------------------------------------------------
    1 + 2. LANDING PAGE
@@ -139,6 +134,7 @@ function buildModal() {
           <ul>
             <li>Submit at least <strong>3 days before</strong> your competition submission deadline, so there's time to make changes.</li>
             <li>You'll receive your feedback by <strong>email</strong>.</li>
+            <li>Please give us <strong>viewing access</strong> to your file: in Google Drive, click Share and set it to <strong>"Anyone with the link can view"</strong>, or share it with <strong>farm4glass@gmail.com</strong>.</li>
           </ul>
         </div>
 
@@ -163,12 +159,9 @@ function buildModal() {
           </div>
 
           <div class="wr-field">
-            <label>Upload File</label>
-            <input type="file" id="wrFile" accept=".pdf,.doc,.docx" hidden>
-            <button type="button" class="wr-upload" id="wrUploadBtn">
-              <span class="wr-upload-main" id="wrFileName">Choose file</span>
-              <span class="wr-upload-sub">PDF, DOC or DOCX · up to ${MAX_MB} MB</span>
-            </button>
+            <label for="wrLink">Google Drive Link</label>
+            <input type="url" id="wrLink" maxlength="1000" placeholder="https://drive.google.com/..." required>
+            <p class="wr-sub" style="margin:6px 0 0;font-size:.85em;">Please give us viewing access (set to "Anyone with the link can view", or share with farm4glass@gmail.com), or we won't be able to open your file.</p>
           </div>
 
           <div class="wr-field">
@@ -176,7 +169,6 @@ function buildModal() {
             <textarea id="wrComments" rows="4" maxlength="1000" placeholder="Anything you want the reviewer to focus on?"></textarea>
           </div>
 
-          <div class="wr-progress hidden" id="wrProgress"><div id="wrProgressBar"></div></div>
           <div class="wr-error hidden" id="wrError"></div>
 
           <button type="submit" class="btn-primary wr-submit" id="wrSubmit">Submit for Review</button>
@@ -195,12 +187,6 @@ function buildModal() {
   el.querySelectorAll("[data-wr-close]").forEach(b => b.addEventListener("click", closeModal));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !el.classList.contains("hidden")) closeModal(); });
 
-  $("wrUploadBtn").addEventListener("click", () => $("wrFile").click());
-  $("wrFile").addEventListener("change", () => {
-    const f = $("wrFile").files[0];
-    $("wrFileName").textContent = f ? f.name : "Choose file";
-    $("wrUploadBtn").classList.toggle("has-file", !!f);
-  });
   $("wrForm").addEventListener("submit", submitWritten);
 }
 
@@ -239,58 +225,39 @@ async function submitWritten(e) {
   const association = $("wrAssociation").value.trim();
   const eventName = $("wrEvent").value;
   const comments = $("wrComments").value.trim();
-  const file = $("wrFile").files[0];
+  const fileUrl = $("wrLink").value.trim();
 
   if (!name || !email || !association || !eventName) return showError("Please fill in your name, email, association, and event.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showError("That email doesn't look right.");
   if (/[<>]/.test(name + association + comments)) return showError("Please remove < and > characters.");
-  if (!file) return showError("Please upload your written.");
-
-  const ext = (file.name.split(".").pop() || "").toLowerCase();
-  if (!ALLOWED_EXT.includes(ext)) return showError("Upload a PDF, DOC, or DOCX file.");
-  if (file.size > MAX_MB * 1024 * 1024) return showError(`That file is over ${MAX_MB} MB. Try exporting it smaller.`);
+  if (!fileUrl) return showError("Please paste the Google Drive link to your written.");
+  if (!isDriveLink(fileUrl)) return showError("That doesn't look like a Google Drive or Google Docs link. It should start with https://drive.google.com/ or https://docs.google.com/");
 
   const btn = $("wrSubmit");
-  const bar = $("wrProgressBar");
   btn.disabled = true;
-  btn.textContent = "Uploading...";
+  btn.textContent = "Submitting...";
   showError("");
-  $("wrProgress").classList.remove("hidden");
-  bar.style.width = "0%";
 
   const id = `wr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(0, 100);
-  const path = `writtenReviews/${user.uid}/${id}-${safeName}`;
 
   try {
-    const task = uploadBytesResumable(ref(storage, path), file);
-    await new Promise((resolve, reject) => {
-      task.on("state_changed",
-        snap => { bar.style.width = `${Math.round((snap.bytesTransferred / snap.totalBytes) * 100)}%`; },
-        reject, resolve);
-    });
-    const fileUrl = await getDownloadURL(task.snapshot.ref);
-
     await setDoc(doc(db, "writtenReviews", id), {
       id, uid: user.uid,
       name, email, association, eventName, comments,
-      fileName: file.name, filePath: path, fileUrl,
+      fileUrl,
       status: "new",
       submittedAt: new Date().toISOString()
     });
 
     $("wrForm").reset();
-    $("wrFileName").textContent = "Choose file";
-    $("wrUploadBtn").classList.remove("has-file");
     $("wrFormView").classList.add("hidden");
     $("wrDoneView").classList.remove("hidden");
   } catch (err) {
     console.error("Written review submit failed:", err);
-    showError("Couldn't submit that. Check your connection and try again. If it keeps happening, email farm4glass@gmail.com.");
+    showError(`Couldn't submit that (${err.code || "error"}). Check your connection and try again. If it keeps happening, email farm4glass@gmail.com.`);
   } finally {
     btn.disabled = false;
     btn.textContent = "Submit for Review";
-    $("wrProgress").classList.add("hidden");
   }
 }
 
@@ -318,64 +285,4 @@ async function openInbox() {
   try {
     const snap = await getDocs(query(collection(db, "writtenReviews"), orderBy("submittedAt", "desc"), limit(100)));
     const rows = snap.docs.map(d => d.data());
-    if (!rows.length) { body.innerHTML = `<p class="wr-sub">No submissions yet.</p>`; return; }
-
-    body.innerHTML = rows.map(r => {
-      const subject = encodeURIComponent(`Feedback on your ${r.eventName} written`);
-      return `
-        <div class="wr-row ${r.status === "reviewed" ? "done" : ""}">
-          <div class="wr-row-main">
-            <div class="wr-row-title">${esc(r.name)} <span>· ${esc(r.eventName)}</span></div>
-            <div class="wr-row-meta">${esc(r.association)} · ${esc(r.email)} · ${esc(new Date(r.submittedAt).toLocaleString())}</div>
-            ${r.comments ? `<div class="wr-row-comments">${esc(r.comments)}</div>` : ""}
-          </div>
-          <div class="wr-row-actions">
-            <a class="admin-btn-sm" href="${esc(r.fileUrl)}" target="_blank" rel="noopener">Open file</a>
-            <a class="admin-btn-sm ghost" href="mailto:${esc(r.email)}?subject=${subject}">Email feedback</a>
-            ${r.status === "reviewed"
-              ? `<span class="wr-badge">Reviewed</span>`
-              : `<button class="admin-btn-sm ghost" data-reviewed="${esc(r.id)}">Mark reviewed</button>`}
-          </div>
-        </div>`;
-    }).join("");
-
-    body.querySelectorAll("[data-reviewed]").forEach(b => b.addEventListener("click", async () => {
-      try {
-        await updateDoc(doc(db, "writtenReviews", b.dataset.reviewed), { status: "reviewed" });
-        openInbox();
-      } catch (err) { console.error(err); alert("Couldn't update that — check the console."); }
-    }));
-  } catch (err) {
-    console.error("Couldn't load submissions:", err);
-    body.innerHTML = `<p class="wr-sub">Couldn't load submissions. Publish the Firestore rule for "writtenReviews" and check the console.</p>`;
-  }
-}
-
-/* ------------------------------------------------------------------------
-   DASHBOARD CARD
-   ------------------------------------------------------------------------ */
-
-function renderDashboardCard(user) {
-  const slot = $("writtenReviewCard");
-  if (!slot) return;
-  slot.innerHTML = `
-    <div class="wr-card">
-      <div class="wr-card-text">
-        <div class="wr-card-title">Free written event review</div>
-        <div class="wr-card-sub">Get feedback from an ICDC finalist. Submit at least 3 days before your deadline and we'll email you your feedback.</div>
-      </div>
-      <div class="wr-card-btns">
-        <button type="button" class="btn-primary" id="wrOpenBtn">Submit Written for Review</button>
-        ${isAdminUser(user) ? `<button type="button" class="admin-btn-sm ghost" id="wrInboxBtn">View submissions</button>` : ""}
-      </div>
-    </div>`;
-  $("wrOpenBtn").addEventListener("click", openModal);
-  $("wrInboxBtn")?.addEventListener("click", openInbox);
-}
-
-onAuthStateChanged(auth, user => {
-  if (user) renderDashboardCard(user);
-  else { const slot = $("writtenReviewCard"); if (slot) slot.innerHTML = ""; closeModal(); }
-});
-
-initLanding();
+    if (!rows.length) { body.innerHTML = `<p class="wr-sub">No submissions

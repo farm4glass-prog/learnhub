@@ -14,6 +14,9 @@
   <link rel="stylesheet" href="advisor.css">
   <!-- Version info block, hidden-course tags, and the nav-only landing views -->
   <link rel="stylesheet" href="extras.css">
+  <!-- SITE UPDATES: 3-column roadmap, Farm Challenge popup, written-help section,
+       and the dashboard "Submit Written for Review" card + form -->
+  <link rel="stylesheet" href="site-updates.css">
   <!-- Guest Speakers Videos tab -->
   <link rel="stylesheet" href="guest-speakers.css">
   <!-- Badge hover tooltips + Farm Closet -->
@@ -195,7 +198,7 @@
          right card to the left one and update the date. -->
     <div class="roadmap-section roadmap-in-features">
       <div class="roadmap-inline-head">
-        <h3>Version 1 is live. Version 2 lands November 30.</h3>
+        <h3>Versions 1 and 2 are live. Version 3 lands December 30.</h3>
       </div>
 
       <div class="roadmap-grid">
@@ -214,19 +217,44 @@
           </ul>
         </div>
 
-        <div class="roadmap-card next">
+        <div class="roadmap-card live">
           <div class="roadmap-card-head">
             <span class="roadmap-version">Version 2</span>
-            <span class="roadmap-when">October 30</span>
+            <span class="roadmap-when">Available now</span>
           </div>
           <ul class="roadmap-list">
-            <li><strong>Courses for roleplay events</strong>Principles, Individual Series, and Team Decision Making, each built around its own performance indicators.</li>
-            <li><strong>Courses for prepared events</strong>The written events, walked through section by section.</li>
-            <li><strong>Courses for online events</strong>VBC and SMG, walked through section by section.</li>
-            <li><strong>Practice Exams</strong>Full length practice exams that match the 26-27 Exam Blueprints.</li>
+            <li><strong>Individual series courses</strong>Step-by-step courses for your individual series event, built around its own performance indicators.</li>
+            <li><strong>Play Center</strong>Krillion-style DECA trivia where rare answers score more, plus DECA-themed versions of the NYT games.</li>
+          </ul>
+        </div>
+
+        <div class="roadmap-card next">
+          <div class="roadmap-card-head">
+            <span class="roadmap-version">Version 3</span>
+            <span class="roadmap-when">December 30</span>
+          </div>
+          <ul class="roadmap-list">
+            <li><strong>Team Decision Making courses</strong>TDM, walked through step by step.</li>
+            <li><strong>Prepared events courses</strong>The written events, walked through section by section.</li>
+            <li><strong>Online events courses</strong>VBC and SMG, walked through section by section.</li>
+            <li><strong>Principles courses</strong>Principles events, built around their performance indicators.</li>
+            <li><strong>Full length practice exams</strong>Practice exams that match the 26-27 Exam Blueprints.</li>
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== FREE WRITTEN EVENT HELP ===== -->
+  <section id="written-help" class="wh-section reveal">
+    <div class="wh-inner">
+      <div class="section-tag">Free written event help</div>
+      <h2>Get your written reviewed by an ICDC finalist.</h2>
+      <p>
+        Free feedback from an ICDC finalist in Innovation Plan (EIP) who also placed 2nd at states.
+        Sign up to access, then submit your written from your dashboard and get your feedback by email.
+      </p>
+      <button class="btn-primary" data-signup>Sign Up Free →</button>
     </div>
   </section>
 
@@ -619,6 +647,32 @@
     <p>Farm4Glass &copy; 2026 · Please note we are not endorsed by DECA Inc in any way.</p>
   </footer>
 
+  <!-- ===== FARM CHALLENGE ANNOUNCEMENT POPUP =====
+       Shown once per visit (site-updates.js). Starts hidden. -->
+  <div id="challengePopup" class="cp-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <div class="cp-card">
+      <button class="cp-close" type="button" data-popup-close aria-label="Close">&times;</button>
+      <div class="cp-head">
+        <div class="cp-tag">New · Farm Challenge</div>
+        <div class="cp-title" id="cpTitle">The Farm Challenge is coming.</div>
+        <div class="cp-dates">December 12 – January 18</div>
+      </div>
+      <div class="cp-body">
+        <p>A month-long interactive challenge for every DECA member. Complete courses and activities, earn points, and climb a separate Farm Challenge leaderboard.</p>
+        <span class="cp-prize">1st place wins a $25 gift card, sent by email</span>
+        <ul class="cp-list">
+          <li>Register free anytime with your first name, last name, and email.</li>
+          <li>Only points earned December 12 – January 18 count on the challenge leaderboard.</li>
+          <li>Points must come from really doing the courses and activities. Shortcuts or cheating mean disqualification.</li>
+        </ul>
+        <div class="cp-btns">
+          <button class="btn-primary" type="button" data-signup>Sign In to Register</button>
+          <button class="cp-later" type="button" data-popup-close>Maybe Later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div><!-- /landingPage -->
 
 <!-- ========================= PORTAL ========================= -->
@@ -784,6 +838,10 @@
       <!-- FARM CHALLENGE banner. Filled in by farm-challenge.js; stays empty
            (and invisible) when there's nothing to show. -->
       <div id="challengeBanner"></div>
+
+      <!-- WRITTEN REVIEW card + "Submit Written for Review" button. Filled in
+           by site-updates.js once someone is signed in. -->
+      <div id="writtenReviewCard"></div>
 
       <div class="stats-grid">
         <div class="stat-card">
@@ -1205,6 +1263,11 @@
 <!-- FARM CHALLENGE (The Winter Harvest). Loads after script.js, reuses its
      Firebase app, and wraps showTab; script.js needs no change. -->
 <script type="module" src="farm-challenge.js"></script>
+
+<!-- SITE UPDATES: Farm Challenge popup, written-help signup buttons, and the
+     "Submit Written for Review" form + admin inbox. Loads after script.js and
+     reuses its Firebase app. Needs Firebase Storage + the new rules. -->
+<script type="module" src="site-updates.js"></script>
 
 <!-- Krillion (DECA edition). The prompt bank is a plain script that must load
      BEFORE krillion.js (it sets window.KRILLION_PROMPTS). krillion.js is a

@@ -130,7 +130,7 @@
   color: #4a6c8c; margin-bottom: 6px;
 }
 .wr-optional { font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .75; }
-.wr-field input[type="text"], .wr-field input[type="email"], .wr-field select, .wr-field textarea {
+.wr-field input[type="text"], .wr-field input[type="email"], .wr-field input[type="url"], .wr-field select, .wr-field textarea {
   width: 100%; padding: 12px 14px; border: 1.5px solid rgba(15,95,140,.18); border-radius: 14px;
   background: #fff; font-family: inherit; font-size: 15px; color: var(--text); outline: none;
   transition: border-color .2s, box-shadow .2s;

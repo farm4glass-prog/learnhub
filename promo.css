@@ -1,0 +1,139 @@
+/* =========================================================================
+   FARM4GLASS — PROMO STAGE
+   The interactive overview that sits right under the hero. Scoped to
+   #promo so nothing else on the page changes.
+   ========================================================================= */
+
+#landingPage #promo { padding: 10px 6% 100px; max-width: 1280px; margin: 0 auto; }
+#promo .pv-head { max-width: 1180px; margin: 0 auto 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+#promo .pv-head h2 { font-size: clamp(30px, 4.2vw, 50px); font-weight: 900; letter-spacing: -.035em; line-height: 1.04; color: #0a1a2b; }
+#promo .pv-head p { color: #3d5f80; font-size: 15px; max-width: 340px; line-height: 1.55; }
+
+/* ---------- the stage ---------- */
+#promo .pv-stage {
+  position: relative; max-width: 1180px; margin: 0 auto;
+  aspect-ratio: 16 / 8.6; min-height: 380px; overflow: hidden;
+  border-radius: 38px; color: #fff; isolation: isolate;
+  background:
+    radial-gradient(700px 420px at 85% 0%, rgba(56,189,248,.5), transparent 62%),
+    radial-gradient(600px 400px at 0% 100%, rgba(22,125,181,.65), transparent 60%),
+    linear-gradient(160deg, #0a1a2b 0%, #0f3d63 55%, #0f5f8c 100%);
+  box-shadow: 0 40px 90px rgba(10,26,43,.4), inset 0 0 0 1px rgba(255,255,255,.14);
+  cursor: pointer;
+}
+#promo .pv-stage::before {   /* faint field grid, follows the pointer */
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(420px circle at var(--mx, 50%) var(--my, 40%), #000, transparent 75%);
+          mask-image: radial-gradient(420px circle at var(--mx, 50%) var(--my, 40%), #000, transparent 75%);
+}
+
+#promo .pv-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 22px 28px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 700; color: rgba(255,255,255,.8);
+}
+#promo .pv-count { font-variant-numeric: tabular-nums; }
+
+/* ---------- scenes ---------- */
+#promo .pv-scene {
+  position: absolute; inset: 0; z-index: 1; padding: 70px 6% 96px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s;
+}
+#promo .pv-scene.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+
+#promo .pv-big { font-size: clamp(38px, 8.4vw, 110px); font-weight: 900; line-height: .95; letter-spacing: -.045em; }
+#promo .pv-big span { display: block; }
+#promo .pv-big .pv-sky { color: #7dd3fc; }
+#promo .pv-w { opacity: 0; }
+#promo .on .pv-w { animation: pv-rise .75s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0s); }
+@keyframes pv-rise { from { opacity: 0; transform: translateY(48px) rotate(1.5deg); } to { opacity: 1; transform: none; } }
+@keyframes pv-pop  { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+
+#promo .pv-cap { margin-top: 26px; font-size: clamp(14px, 1.6vw, 19px); font-weight: 600; color: rgba(255,255,255,.78); max-width: 520px; line-height: 1.5; }
+
+/* scene 2: xp */
+#promo .pv-xpnum { font-size: clamp(54px, 11vw, 150px); font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+#promo .pv-bar { width: min(560px, 80%); height: 16px; margin: 22px auto 0; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; }
+#promo .pv-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #fff); }
+#promo .on .pv-bar i { animation: pv-fill 1.8s cubic-bezier(.2,.8,.2,1) .35s forwards; }
+@keyframes pv-fill { to { width: 86%; } }
+
+/* scene 3: animal ladder */
+#promo .pv-ladder { display: flex; align-items: flex-end; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 34px; }
+#promo .pv-step {
+  padding: 11px 18px; border-radius: 999px; font-size: clamp(12px, 1.4vw, 16px); font-weight: 800;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.26);
+  transform: translateY(calc(var(--i) * -9px)); opacity: 0;
+}
+#promo .on .pv-step { animation: pv-pop .5s cubic-bezier(.18,1.25,.4,1) both; animation-delay: calc(var(--i) * .2s + .2s); }
+#promo .pv-step:last-child { background: #fff; color: #0a1a2b; border-color: #fff; }
+
+/* scene 4: feature chips */
+#promo .pv-chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; max-width: 760px; }
+#promo .pv-chip {
+  padding: 14px 24px; border-radius: 18px; font-size: clamp(14px, 1.8vw, 21px); font-weight: 800;
+  background: rgba(255,255,255,.95); color: #0a1a2b; opacity: 0; box-shadow: 0 14px 30px rgba(0,0,0,.2);
+}
+#promo .pv-chip:nth-child(even) { background: #38bdf8; }
+#promo .on .pv-chip { animation: pv-pop .5s cubic-bezier(.18,1.25,.4,1) both; animation-delay: calc(var(--i) * .18s + .15s); }
+
+/* scene 5: finish */
+#promo .pv-cta {
+  margin-top: 30px; border: none; border-radius: 999px; padding: 17px 38px; cursor: pointer;
+  font: 800 17px/1 'Montserrat', sans-serif; color: #0a1a2b; background: #fff;
+  box-shadow: 0 18px 40px rgba(0,0,0,.28); transition: transform .15s, box-shadow .2s;
+}
+#promo .pv-cta:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 24px 50px rgba(0,0,0,.34); }
+#promo .pv-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#promo .pv-confetti i {
+  position: absolute; top: -20px; left: var(--x); width: 10px; height: 14px; border-radius: 2px;
+  background: var(--c); opacity: 0;
+}
+#promo .on .pv-confetti i { animation: pv-fall 2.6s linear var(--t) infinite; }
+@keyframes pv-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(520px) rotate(540deg); } }
+
+/* ---------- controls ---------- */
+#promo .pv-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 18px 26px 22px;
+  display: flex; align-items: center; gap: 16px;
+  background: linear-gradient(0deg, rgba(6,18,32,.55), transparent);
+}
+#promo .pv-segs { flex: 1; display: flex; gap: 6px; }
+#promo .pv-seg { flex: 1; height: 28px; padding: 0; background: none; border: none; cursor: pointer; display: flex; align-items: center; }
+#promo .pv-seg b { display: block; width: 100%; height: 5px; border-radius: 999px; background: rgba(255,255,255,.25); overflow: hidden; position: relative; }
+#promo .pv-seg b::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(0); }
+#promo .pv-seg.done b::after { transform: scaleX(1); }
+#promo .pv-seg.active b::after { animation: pv-prog var(--dur) linear forwards; }
+#promo .pv-stage.paused .pv-seg.active b::after { animation-play-state: paused; }
+@keyframes pv-prog { to { transform: scaleX(1); } }
+
+#promo .pv-btn {
+  display: inline-flex; align-items: center; gap: 9px; border: none; cursor: pointer;
+  padding: 11px 18px; border-radius: 999px; font: 800 13.5px/1 'Montserrat', sans-serif;
+  background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); transition: background .15s, transform .15s;
+}
+#promo .pv-btn:hover { background: rgba(255,255,255,.28); transform: translateY(-1px); }
+#promo .pv-btn svg { width: 16px; height: 16px; fill: currentColor; }
+#promo .pv-btn.sound { background: #fff; color: #0a1a2b; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+#promo .pv-btn.sound.on { background: #38bdf8; }
+#promo .pv-btn:focus-visible, #promo .pv-seg:focus-visible, #promo .pv-cta:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  #landingPage #promo { padding: 0 16px 64px; }
+  #promo .pv-stage { aspect-ratio: auto; min-height: 460px; border-radius: 26px; }
+  #promo .pv-top { padding: 16px 18px; }
+  #promo .pv-scene { padding: 60px 5% 100px; }
+  #promo .pv-bottom { padding: 14px 16px 18px; gap: 10px; flex-wrap: wrap; }
+  #promo .pv-segs { flex: 1 1 100%; order: -1; }
+  #promo .pv-btn { padding: 10px 15px; font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #promo .pv-w, #promo .pv-step, #promo .pv-chip { opacity: 1 !important; animation: none !important; }
+  #promo .pv-bar i { width: 86%; animation: none !important; }
+  #promo .pv-confetti { display: none; }
+}

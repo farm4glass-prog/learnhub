@@ -1,0 +1,70 @@
+/* =========================================================================
+   FARM4GLASS — ELEVATE
+   Load LAST (after sidebar-groups.css). Additive: the look stays, the
+   surfaces start responding to the pointer. Driven by promo.js, which sets
+   --mx / --my / --rx / --ry on the card under the cursor.
+   ========================================================================= */
+
+html { scroll-behavior: smooth; }
+::selection { background: rgba(56,189,248,.35); }
+
+/* ---------- scroll progress ---------- */
+.f4g-scrollbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1200;
+  transform-origin: left; transform: scaleX(0); pointer-events: none;
+  background: linear-gradient(90deg, #167db5, #38bdf8, #7dd3fc);
+}
+
+/* ---------- cards: spotlight that follows the cursor ---------- */
+:is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .gs-card, .roadmap-card, .blog-card, .widget) {
+  position: relative;
+}
+:is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .gs-card, .roadmap-card, .blog-card, .widget)::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit;
+  pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(56,189,248,.2), transparent 62%);
+}
+:is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .gs-card, .roadmap-card, .blog-card, .widget):hover::after { opacity: 1; }
+/* the accent feature card is already dark blue — use a white glow there */
+#landingPage .feature-card.accent::after { background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.2), transparent 62%); }
+
+/* ---------- cards: a few degrees of tilt on hover (desktop only) ---------- */
+@media (hover: hover) and (min-width: 901px) {
+  :is(#portal, #landingPage) :is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .roadmap-card, .blog-card):hover {
+    transform: perspective(900px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+}
+
+/* ---------- buttons: light sweep on hover ---------- */
+:is(#landingPage, #portal) .btn-primary,
+:is(#portal) .barn-btn,
+:is(#portal) .complete-btn { position: relative; overflow: hidden; }
+:is(#landingPage, #portal) .btn-primary::after,
+#portal .barn-btn::after,
+#portal .complete-btn::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.4), transparent);
+  transform: translateX(-130%) skewX(-18deg); pointer-events: none;
+}
+:is(#landingPage, #portal) .btn-primary:hover::after,
+#portal .barn-btn:hover::after,
+#portal .complete-btn:hover::after { transform: translateX(330%) skewX(-18deg); transition: transform .7s cubic-bezier(.2,.7,.3,1); }
+
+/* ---------- portal sidebar: nudge on hover, clear focus ring ---------- */
+#portal .sidebar .nav-btn:not(.active):hover { transform: translateX(4px); }
+#portal .nav-btn, #portal .cat-btn, #portal .lb-tab, #portal .admin-subtab-btn { transition: transform .18s cubic-bezier(.2,.8,.2,1), background .2s, color .2s, border-color .2s; }
+:is(a, button, input, select, textarea):focus-visible { outline: 3px solid rgba(56,189,248,.7); outline-offset: 2px; }
+
+/* ---------- portal: stat numbers and streak get a little life ---------- */
+#portal .stat-card:hover .stat-value { color: var(--blue); transition: color .2s; }
+#portal .badge-icon-wrap.unlocked:hover, #portal .badge-icon-lg.unlocked:hover { transform: rotate(-6deg) scale(1.1); }
+
+/* ---------- touch + reduced motion: no tilt, no spotlight ---------- */
+@media (hover: none) {
+  :is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .gs-card, .roadmap-card, .blog-card, .widget)::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .gs-card, .roadmap-card, .blog-card, .widget)::after { display: none; }
+  :is(#portal, #landingPage) :is(.course-card-new, .stat-card, .feature-card, .pl-mode, .team-card, .guest-card, .roadmap-card, .blog-card):hover { transform: none; }
+}

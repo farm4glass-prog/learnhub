@@ -28,9 +28,13 @@
   <link rel="stylesheet" href="games.css">
   <!-- FARM CHALLENGE: styles for the Winter Harvest challenge tab + dashboard banner -->
   <link rel="stylesheet" href="farm-challenge.css">
+  <!-- PROMO STAGE: the interactive overview video under the hero (built by promo.js) -->
+  <link rel="stylesheet" href="promo.css">
   <!-- CONDENSED SIDEBAR: expandable groups + blue text for the light sidebar.
-       Keep this LAST so it wins over the older .nav-btn rules in style.css. -->
+       Keep this near the end so it wins over the older .nav-btn rules in style.css. -->
   <link rel="stylesheet" href="sidebar-groups.css">
+  <!-- ELEVATE: card spotlight + tilt, scroll bar, button sweep. Keep this LAST. -->
+  <link rel="stylesheet" href="elevate.css">
 
   <!-- SIDEBAR FIX: forces the nav text blue no matter what other stylesheet
        says. Safe to delete once sidebar-condensed.css is confirmed working. -->
@@ -128,6 +132,8 @@
       </div>
     </div>
   </section>
+
+  <!-- The PROMO STAGE (#promo) is inserted right here by promo.js -->
 
   <!-- ===== SCROLLING MARQUEE ===== -->
   <div class="marquee" aria-hidden="true">
@@ -1246,6 +1252,10 @@
 <!-- Turns the Partner and Find Your Event nav links into full-page views
      instead of scroll anchors. -->
 <script src="landing-views.js"></script>
+
+<!-- PROMO STAGE + INTERACTIVE UI. Plain script: builds the promo video under
+     the hero, adds card spotlight/tilt and the scroll bar. -->
+<script src="promo.js"></script>
 
 <script type="module" src="script.js"></script>
 <!-- Chapter Dashboard. Must load AFTER script.js — it reuses the Firebase

@@ -1,9 +1,9 @@
 /* FARM4GLASS — landing-v3.css  (load AFTER promo.css, before elevate.css)
-   Light hero (no card), bigger goat on a mountain holding the glass, circle photos, trailer popup, swipe-card features. */
+   Light hero (no card), goat climbing a mountain to goat status, trailer popup, swipe-card features. */
 
 /* ================= HERO ================= */
 #landingPage #hero.f3 {
-  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 3vw, 48px); align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center;
   position: relative; text-align: left; background: none; box-shadow: none; border-radius: 0;
   width: 100%; max-width: 1360px; margin: 0 auto; padding: 56px 5% 48px; min-height: 0;
 }
@@ -13,17 +13,79 @@
 #landingPage #hero.f3 .hero-badge { display: none; }
 #landingPage #hero.f3 .hero-btns { flex-wrap: wrap; }
 
-/* mountain scene (bigger) */
-.f3-scene { position: relative; width: 100%; max-width: 700px; margin: 0 auto; aspect-ratio: 520 / 560; }
-.f3-mtn { position: absolute; inset: 0; width: 100%; height: 100%; }
-.f3-goat {
-  position: absolute; left: 30.75%; width: 38.5%; bottom: 47.1%; transform-origin: 50% 100%;
-  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .3)); animation: f3-idle 4.2s ease-in-out infinite;
+/* bigger FARM4GLASS title (the script line underneath is left alone) */
+#landingPage #hero.f3 .hero-title .w:not(.hero-script) {
+  font-size: clamp(48px, 7.6vw, 104px);
+  line-height: .92;
 }
-.f3-glass { position: absolute; left: 40.9%; width: 18.2%; bottom: 54.7%; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35)); animation: f3-idle 4.2s ease-in-out .15s infinite; }
+
+/* mountain scene (a bit smaller than before: 700 -> 600) */
+.f3-scene { position: relative; width: 100%; max-width: 600px; margin: 0 auto; aspect-ratio: 520 / 560; }
+.f3-mtn { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* dotted trail up the slope */
+.f3-trail { opacity: 0; }
+.f3-scene.go .f3-trail { animation: f3-trailin 1s .2s ease forwards; }
+
+/* GOAT: waits at the bottom of the slope, small and leaning uphill */
+.f3-goat {
+  position: absolute; width: 38.5%; transform-origin: 50% 100%;
+  left: -0.6%; bottom: 16.1%; scale: .62; rotate: -4deg;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .3));
+}
+.f3-scene.go .f3-goat {
+  animation:
+    f3-climb 5.2s .4s linear forwards,
+    f3-idle 4.2s 5.6s ease-in-out infinite;
+}
+
+/* GLASS: appears once the goat reaches the peak */
+.f3-glass {
+  position: absolute; left: 40.9%; width: 18.2%; bottom: 54.7%; transform-origin: 50% 100%;
+  opacity: 0; scale: .2; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35));
+}
+.f3-scene.go .f3-glass {
+  animation:
+    f3-glassin .8s 5.4s cubic-bezier(.2, 1.4, .4, 1) forwards,
+    f3-idle 4.2s 6.3s ease-in-out infinite;
+}
 .f3-glint { animation: f3-twinkle 2.6s ease-in-out infinite; }
+
+/* "goat status" tag */
+.f3-status {
+  position: absolute; left: 50%; top: 3%; translate: -50% 0; z-index: 4; white-space: nowrap;
+  padding: 9px 18px; border-radius: 99px; background: #fff; color: #0f5f8c;
+  font: 900 clamp(10px, 1.5vw, 13px) "League Spartan", "Montserrat", sans-serif; letter-spacing: .14em;
+  box-shadow: 0 12px 28px rgba(10, 26, 43, .28);
+  opacity: 0; scale: .6;
+}
+.f3-scene.go .f3-status { animation: f3-glassin .7s 5.9s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+
+@keyframes f3-climb {
+  0%   { left: -0.6%;  bottom: 16.1%; scale: .62; rotate: -4deg; }
+  10%  { left: 1.9%;   bottom: 19.6%; scale: .66; rotate: 3deg; }
+  20%  { left: 4.8%;   bottom: 22.9%; scale: .70; rotate: -4deg; }
+  30%  { left: 8%;     bottom: 27%;   scale: .74; rotate: 3deg; }
+  40%  { left: 11.3%;  bottom: 31.3%; scale: .78; rotate: -4deg; }
+  50%  { left: 15.2%;  bottom: 36%;   scale: .82; rotate: 3deg; }
+  60%  { left: 19.2%;  bottom: 40.7%; scale: .86; rotate: -4deg; }
+  70%  { left: 22.6%;  bottom: 43.6%; scale: .90; rotate: 3deg; }
+  80%  { left: 25.9%;  bottom: 45.9%; scale: .94; rotate: -3deg; }
+  90%  { left: 28.7%;  bottom: 46.9%; scale: .97; rotate: 2deg; }
+  100% { left: 30.75%; bottom: 47.1%; scale: 1;   rotate: 0deg; }
+}
+@keyframes f3-glassin { to { opacity: 1; scale: 1; } }
+@keyframes f3-trailin { to { opacity: .75; } }
 @keyframes f3-idle { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-1.5%) rotate(.8deg); } }
 @keyframes f3-twinkle { 0%, 100% { opacity: .1; } 50% { opacity: .75; } }
+
+/* people who prefer less motion see the finished scene */
+@media (prefers-reduced-motion: reduce) {
+  .f3-scene .f3-goat, .f3-scene .f3-glass, .f3-scene .f3-status, .f3-scene .f3-trail { animation: none !important; }
+  .f3-scene .f3-goat { left: 30.75%; bottom: 47.1%; scale: 1; rotate: 0deg; }
+  .f3-scene .f3-glass, .f3-scene .f3-status { opacity: 1; scale: 1; }
+  .f3-scene .f3-trail { opacity: .75; }
+}
 
 /* winner photos in circle frames */
 #landingPage #hero.f3 .hero-photo {
@@ -76,7 +138,7 @@ body.f3-lock { overflow: hidden; }
   #landingPage #hero.f3 { grid-template-columns: 1fr; padding: 32px 20px 28px; gap: 28px; }
   #landingPage #hero.f3 .hero-copy, #landingPage #hero.f3 .hero-visual { grid-column: 1; }
   #landingPage #hero.f3 .hero-visual { grid-row: 2; }
-  .f3-scene { max-width: 520px; }
+  .f3-scene { max-width: 460px; }
 }
 @media (max-width: 760px) {
   .f3-box { width: min(100%, calc((100vh - 70px) * .8)); }

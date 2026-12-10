@@ -46,7 +46,12 @@
     .sc-slider .sc-desc { font-size: 17px; color: #33536f; }
     .sc-slider .sc-list li { font-size: 15.5px; font-weight: 500; }
     .sc-slider .sc-stage { padding: 26px; }
-    @media (max-width: 900px) { .sc-track > .sc-panel { padding: 12px 6px; align-content: start; } .sc-slider .sc-stage { padding: 18px 10px; } }`;
+    /* upright card on a solid blue backdrop */
+    .sc-slider .sc-device::before, .sc-slider .sc-device::after { display: none; }
+    .sc-slider .sc-device { transform: none; width: 100%; box-sizing: border-box; background: #fff; border-radius: 18px; box-shadow: 0 24px 48px rgba(5,25,45,.35); }
+    .sc-slider .sc-stage { display: flex; align-items: center; align-self: stretch; padding: 40px; border-radius: 32px; background: #0f5f8c; }
+    .sc-slider .sc-panel.enter:not(.still) .sc-device { animation: sc-up .6s ease both; }
+    @media (max-width: 900px) { .sc-track > .sc-panel { padding: 12px 6px; align-content: start; } .sc-slider .sc-stage { padding: 16px; border-radius: 22px; } }`;
   document.head.appendChild(style);
 
   const track = wrap.querySelector(".sc-track");
@@ -73,11 +78,17 @@
     const b = e.target.closest("button");
     if (b) go(b.dataset.step ? idx + Number(b.dataset.step) : Number(b.dataset.i));
   });
-  ["pointerdown", "wheel", "keydown", "focusin"].forEach(t => wrap.addEventListener(t, () => clearInterval(timer), { passive: true }));
+  // auto-slide; any interaction just restarts the countdown
+  function play() {
+    clearInterval(timer);
+    if (calm) return;
+    timer = setInterval(() => {
+      const r = track.getBoundingClientRect();
+      if (!document.hidden && r.height && r.top < innerHeight && r.bottom > 0) go(idx + 1);
+    }, 5000);
+  }
+  ["pointerdown", "pointerup", "touchend", "wheel", "keydown"].forEach(t => wrap.addEventListener(t, play, { passive: true }));
 
   activate(0);
-  if (!calm) timer = setInterval(() => {
-    const r = track.getBoundingClientRect();
-    if (!document.hidden && r.height && r.top < innerHeight * .7 && r.bottom > innerHeight * .3) go(idx + 1);
-  }, 9000);
+  play();
 })();

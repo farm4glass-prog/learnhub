@@ -1,0 +1,84 @@
+/* FARM4GLASS — landing-v3.css  (load AFTER promo.css, before elevate.css)
+   Light hero (no card), bigger goat on a mountain holding the glass, circle photos, trailer popup, swipe-card features. */
+
+/* ================= HERO ================= */
+#landingPage #hero.f3 {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 3vw, 48px); align-items: center;
+  position: relative; text-align: left; background: none; box-shadow: none; border-radius: 0;
+  width: 100%; max-width: 1360px; margin: 0 auto; padding: 56px 5% 48px; min-height: 0;
+}
+#landingPage #hero.f3 .hero-copy { grid-column: 1; grid-row: 1; position: relative; z-index: 2; }
+#landingPage #hero.f3 .hero-visual { grid-column: 2; grid-row: 1; display: block; position: relative; min-height: 0; z-index: 2; }
+#landingPage #hero.f3 .hero-stats-row { display: flex; }
+#landingPage #hero.f3 .hero-badge { display: none; }
+#landingPage #hero.f3 .hero-btns { flex-wrap: wrap; }
+
+/* mountain scene (bigger) */
+.f3-scene { position: relative; width: 100%; max-width: 700px; margin: 0 auto; aspect-ratio: 520 / 560; }
+.f3-mtn { position: absolute; inset: 0; width: 100%; height: 100%; }
+.f3-goat {
+  position: absolute; left: 30.75%; width: 38.5%; bottom: 47.1%; transform-origin: 50% 100%;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .3)); animation: f3-idle 4.2s ease-in-out infinite;
+}
+.f3-glass { position: absolute; left: 40.9%; width: 18.2%; bottom: 54.7%; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35)); animation: f3-idle 4.2s ease-in-out .15s infinite; }
+.f3-glint { animation: f3-twinkle 2.6s ease-in-out infinite; }
+@keyframes f3-idle { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-1.5%) rotate(.8deg); } }
+@keyframes f3-twinkle { 0%, 100% { opacity: .1; } 50% { opacity: .75; } }
+
+/* winner photos in circle frames */
+#landingPage #hero.f3 .hero-photo {
+  position: absolute; border-radius: 50%; overflow: hidden; border: 5px solid #fff; height: auto; aspect-ratio: 1 / 1; z-index: 3;
+  box-shadow: 0 20px 44px rgba(10, 26, 43, .3);
+}
+#landingPage #hero.f3 .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+#landingPage #hero.f3 .hero-photo.p1 { width: 26%; left: -2%; bottom: 4%; right: auto; top: auto; }
+#landingPage #hero.f3 .hero-photo.p2 { width: 22%; right: -2%; bottom: 14%; left: auto; top: auto; }
+
+/* ================= TRAILER POPUP ================= */
+.f3-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px 16px; background: rgba(6, 18, 31, .74); backdrop-filter: blur(8px); }
+.f3-modal.open { display: flex; animation: f3-fade .3s ease both; }
+.f3-box { position: relative; width: min(980px, 100%, calc((100vh - 56px) * 1.3)); animation: f3-pop .5s cubic-bezier(.18, 1.2, .4, 1) both; }
+.f3-x { position: absolute; top: -14px; right: -6px; z-index: 12; width: 42px; height: 42px; border: none; border-radius: 50%; background: #fff; color: #0a1a2b; font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
+.f3-x:hover { background: #e6f5ff; }
+body.f3-lock { overflow: hidden; }
+@keyframes f3-fade { from { opacity: 0; } }
+@keyframes f3-pop { from { opacity: 0; transform: translateY(30px) scale(.94); } }
+
+/* ================= SWIPE CARDS ================= */
+.f3-car { max-width: 1180px; margin: 0 auto 70px; }
+.f3-track {
+  position: relative; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; padding: 14px calc(50% - min(180px, 39vw)) 28px; user-select: none; cursor: grab;
+}
+.f3-track::-webkit-scrollbar { display: none; }
+.f3-track.drag { scroll-snap-type: none; cursor: grabbing; }
+.f3-card {
+  flex: 0 0 min(360px, 78vw); scroll-snap-align: center; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border-radius: 30px; box-shadow: 0 22px 54px rgba(15, 95, 140, .2);
+  opacity: .55; transform: scale(.94); transition: opacity .35s, transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.f3-card.on { opacity: 1; transform: none; }
+.f3-card .f4p-demo { border-radius: 0; transform: none; min-height: 250px; display: flex; flex-direction: column; justify-content: center; }
+.f3-body { padding: 24px 26px 30px; }
+.f3-n { display: block; font-size: 12px; font-weight: 900; letter-spacing: .12em; color: var(--blue); margin-bottom: 8px; }
+.f3-body h3 { font-size: 26px; font-weight: 900; letter-spacing: -.03em; color: #0a1a2b; margin-bottom: 8px; }
+.f3-body p { font-size: 14.5px; line-height: 1.65; color: #3d5f80; }
+.f3-nav { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.f3-arrow { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(15, 95, 140, .25); background: #fff; color: #0a1a2b; font-size: 24px; line-height: 1; cursor: pointer; transition: transform .15s, background .2s; }
+.f3-arrow:hover { background: #0a1a2b; color: #fff; transform: scale(1.06); }
+.f3-dots { display: flex; gap: 8px; }
+.f3-dot { width: 9px; height: 9px; padding: 0; border: none; border-radius: 99px; background: rgba(15, 95, 140, .25); cursor: pointer; transition: width .25s, background .25s; }
+.f3-dot.cur { width: 28px; background: var(--blue); }
+.f3-hint { text-align: center; margin-top: 12px; font-size: 12px; font-weight: 700; color: #4a6c8c; }
+
+/* ================= PHONES ================= */
+@media (max-width: 900px) {
+  #landingPage #hero.f3 { grid-template-columns: 1fr; padding: 32px 20px 28px; gap: 28px; }
+  #landingPage #hero.f3 .hero-copy, #landingPage #hero.f3 .hero-visual { grid-column: 1; }
+  #landingPage #hero.f3 .hero-visual { grid-row: 2; }
+  .f3-scene { max-width: 520px; }
+}
+@media (max-width: 760px) {
+  .f3-box { width: min(100%, calc((100vh - 70px) * .8)); }
+  .f3-x { top: -12px; right: 2px; }
+}

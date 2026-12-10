@@ -32,6 +32,8 @@
   <link rel="stylesheet" href="promo.css">
   <!-- SHOWCASE: tabbed features section + For Chapters tab (built by showcase.js) -->
   <link rel="stylesheet" href="showcase.css">
+  <!-- FARM CARDS: packs, binder and trading market (cards.js) -->
+  <link rel="stylesheet" href="cards.css">
   <!-- CONDENSED SIDEBAR: expandable groups + blue text for the light sidebar.
        Keep this near the end so it wins over the older .nav-btn rules in style.css. -->
   <link rel="stylesheet" href="sidebar-groups.css">
@@ -752,6 +754,10 @@
           <button class="nav-btn nav-sub-btn" onclick="showTab('closet')" id="nav-closet">
             Farm Closet
           </button>
+          <!-- Farm Cards: open packs, fill your binder, trade. Rendered by cards.js. -->
+          <button class="nav-btn nav-sub-btn" onclick="showTab('cards')" id="nav-cards">
+            Farm Cards
+          </button>
         </div></div>
       </div>
 
@@ -1067,6 +1073,14 @@
       <div id="closetContent"></div>
     </div>
 
+    <!-- ===== FARM CARDS =====
+         Everything in here is rendered by cards.js. -->
+    <div id="cards" class="tab-content hidden">
+      <h1>Farm Cards</h1>
+      <p class="page-sub">Earn a pack every 100 XP, collect every animal, and trade with other members.</p>
+      <div id="cardsContent"></div>
+    </div>
+
     <!-- ===== FARM CHALLENGE =====
          Top-level tab (a sibling of the others). Everything in
          #challengeContent is rendered by farm-challenge.js, which looks for
@@ -1277,6 +1291,7 @@
 <!-- Badge hover tooltips + Farm Closet (Farm Tokens, dress-up character).
      Loads after script.js and wraps showTab; script.js needs no change. -->
 <script type="module" src="farm-closet.js"></script>
+<script type="module" src="cards.js"></script>
 
 <!-- FARM CHALLENGE (The Winter Harvest). Loads after script.js, reuses its
      Firebase app, and wraps showTab; script.js needs no change. -->

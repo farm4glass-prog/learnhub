@@ -22,7 +22,8 @@ const db = getFirestore(app);
 const XP_PER_PACK   = 100;   // one pack unlocks every 100 lifetime XP
 const COINS_PER_PACK = 10;   // opening a pack also pays a few coins so the market has money in it
 const START_COINS   = 50;
-const MARKET_TAX    = 0.05;  // seller keeps 95%
+const MARKET_TAX_PCT = 5;    // seller keeps 95% (integer math so it matches the Firestore rules exactly)
+const payout = price => Math.floor(price * (100 - MARKET_TAX_PCT) / 100);
 const RARITY = {
   common:    { label: "Common",    bank: 5,   min: 5,   max: 60 },
   rare:      { label: "Rare",      bank: 15,  min: 15,  max: 200 },
@@ -139,10 +140,15 @@ async function claimSales() {
   const snap = await getDocs(query(collection(db, "cardListings"), where("sellerUid", "==", S.uid), where("status", "==", "sold")));
   const pending = snap.docs.filter(d => !d.data().claimed);
   if (!pending.length) return;
-  const batch = writeBatch(db); let total = 0;
-  pending.slice(0, 400).forEach(d => { total += Math.floor(d.data().price * (1 - MARKET_TAX)); batch.update(d.ref, { claimed: true }); });
-  batch.update(doc(db, "cards", S.uid), { coins: increment(total) });
-  await batch.commit();
+  let total = 0;
+  for (const d of pending.slice(0, 100)) {      // one listing per write: the rules check each payout exactly
+    const gain = payout(d.data().price);
+    const batch = writeBatch(db);
+    batch.update(d.ref, { claimed: true });
+    batch.update(doc(db, "cards", S.uid), { coins: increment(gain) });
+    await batch.commit();
+    total += gain;
+  }
   notice(`💰 +${total} coins`, `${pending.length} of your cards sold while you were away.`);
   await loadAll();
 }
@@ -321,7 +327,7 @@ function marketView() {
 function mineView() {
   return S.mine.length ? `<div class="fcx-listings">${S.mine.map(l => { const c = CARDS[l.cardId];
     return `<div class="fcx-listing">${cardHTML(c)}<div class="fcx-l-info"><b>${esc(c.name)}</b><small>Listed for ${l.price} coins</small>
-      <small>You get ${Math.floor(l.price * (1 - MARKET_TAX))} after the ${Math.round(MARKET_TAX * 100)}% market fee</small>
+      <small>You get ${payout(l.price)} after the ${MARKET_TAX_PCT}% market fee</small>
       <button class="fcx-btn sm ghost" data-act="cancel" data-id="${l.id}">Cancel listing</button></div></div>`; }).join("")}</div>`
     : '<p class="fcx-empty">You have nothing listed. Open a card in your Binder and choose "List on market".</p>';
 }

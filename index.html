@@ -30,11 +30,15 @@
   <link rel="stylesheet" href="farm-challenge.css">
   <!-- PROMO STAGE: the interactive overview video under the hero (built by promo.js) -->
   <link rel="stylesheet" href="promo.css">
+  <!-- SHOWCASE: tabbed features section + For Chapters tab (built by showcase.js) -->
+  <link rel="stylesheet" href="showcase.css">
   <!-- CONDENSED SIDEBAR: expandable groups + blue text for the light sidebar.
        Keep this near the end so it wins over the older .nav-btn rules in style.css. -->
   <link rel="stylesheet" href="sidebar-groups.css">
   <!-- ELEVATE: card spotlight + tilt, scroll bar, button sweep. Keep this LAST. -->
   <link rel="stylesheet" href="elevate.css">
+  <!-- PORTAL FUN: chunky, playful skin for everything after login. Keep this LAST. -->
+  <link rel="stylesheet" href="portal-fun.css">
 
   <!-- SIDEBAR FIX: forces the nav text blue no matter what other stylesheet
        says. Safe to delete once sidebar-condensed.css is confirmed working. -->
@@ -1256,6 +1260,10 @@
 <!-- PROMO STAGE + INTERACTIVE UI. Plain script: builds the promo video under
      the hero, adds card spotlight/tilt and the scroll bar. -->
 <script src="promo.js"></script>
+
+<!-- SHOWCASE: replaces the features grid with the tabbed showcase and adds the
+     For Chapters tab. Must run after promo.js and before script.js. -->
+<script src="showcase.js"></script>
 
 <script type="module" src="script.js"></script>
 <!-- Chapter Dashboard. Must load AFTER script.js — it reuses the Firebase

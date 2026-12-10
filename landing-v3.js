@@ -1,5 +1,5 @@
 /* FARM4GLASS — landing-v3.js  (plain script; load AFTER promo.js)
-   1. hero: text left, goat-on-a-mountain holding the glass + winner photos on the right
+   1. hero: text left, goat climbing a mountain to goat status on the right
    2. trailer: moved into a popup that opens when the site loads (once per visit)
    3. features: swipeable card carousel */
 (function () {
@@ -27,9 +27,10 @@
       <path d="M260 292 320 330 490 560H330Z" fill="#0a1a2b" opacity=".18"/>
       <path d="M178 362 200 330Q260 255 320 330L342 362Q322 346 308 368 288 344 270 370 250 346 232 368 212 350 178 362Z" fill="#fff"/>
       <ellipse cx="260" cy="298" rx="50" ry="7" fill="#a5e3ff" opacity=".55"/>
+      <path class="f3-trail" d="M97 470 L200 332 Q238 296 260 296" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 10"/>
       <path d="M0 560V525Q130 495 260 518T520 508V560Z" fill="#f7fbff"/>
     </svg>
-    <img class="f3-goat" src="goat.png" alt="A goat standing on a mountain peak">
+    <img class="f3-goat" src="goat.png" alt="A goat climbing a mountain to the peak">
     <svg class="f3-glass" viewBox="0 0 80 118" aria-label="DECA glass trophy">
       <rect x="8" y="4" width="64" height="92" rx="3" fill="#bfe9ff" fill-opacity=".38" stroke="#e6f6ff" stroke-width="1.5"/>
       <rect x="52" y="4" width="20" height="92" rx="3" fill="#167db5" fill-opacity=".9"/>
@@ -39,9 +40,27 @@
       <polygon class="f3-glint" points="12,8 26,8 14,92 8,92" fill="#fff"/>
       <rect x="2" y="96" width="76" height="15" rx="3" fill="#a0642d"/>
       <ellipse cx="9" cy="100" rx="7" ry="6" fill="#8b7355"/><ellipse cx="71" cy="100" rx="7" ry="6" fill="#8b7355"/>
-    </svg></div>`;
+    </svg>
+    <div class="f3-status">GOAT STATUS UNLOCKED</div></div>`;
   const vis = hero.querySelector(".hero-visual");
   if (vis) vis.insertAdjacentHTML("afterbegin", SCENE);
+
+  // Starts the climb once (adds .go to the scene). Confetti fires when the goat reaches the top.
+  const scene = hero.querySelector(".f3-scene");
+  let climbed = false;
+  const startClimb = () => {
+    if (climbed || !scene) return;
+    climbed = true;
+    scene.classList.add("go");
+    setTimeout(() => {
+      try {
+        if (window.f4gBurst && !land.classList.contains("hidden")) {
+          const r = scene.getBoundingClientRect();
+          window.f4gBurst(r.left + r.width * 0.5, r.top + r.height * 0.42, 40, 200);
+        }
+      } catch (e) { /* confetti is optional */ }
+    }, 5800);
+  };
 
   /* ---------- 2. trailer popup ---------- */
   const promo = document.getElementById("promo");
@@ -54,7 +73,7 @@
 
     // display:none when closed, so promo.js's IntersectionObserver pauses the video and music by itself
     const open = () => { modal.classList.add("open"); document.body.classList.add("f3-lock"); };
-    const close = () => { modal.classList.remove("open"); document.body.classList.remove("f3-lock"); };
+    const close = () => { modal.classList.remove("open"); document.body.classList.remove("f3-lock"); startClimb(); };
     x.addEventListener("click", close);
     modal.addEventListener("click", e => { if (e.target === modal) close(); });
     addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) close(); });
@@ -67,7 +86,16 @@
     }
     let seen = false;
     try { seen = !!sessionStorage.getItem("f3-trailer"); sessionStorage.setItem("f3-trailer", "1"); } catch (e) { /* storage blocked */ }
-    if (!seen) setTimeout(() => { if (!land.classList.contains("hidden")) open(); }, 1200);
+    if (seen) {
+      setTimeout(startClimb, 300);
+    } else {
+      setTimeout(() => {
+        if (!land.classList.contains("hidden")) open();   // climb starts when they close it
+        else startClimb();
+      }, 1200);
+    }
+  } else {
+    setTimeout(startClimb, 300);
   }
 
   /* ---------- 3. swipe cards ---------- */

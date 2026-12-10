@@ -1,5 +1,5 @@
 /* FARM4GLASS — showcase.js
-   1) Replaces the "Everything in one barn" feature story with a tabbed showcase:
+   1) Replaces the "Everything in one barn" feature story with a tabbed showcase:d
       pill tabs, a big numbered headline, checklist, and a tilted glass mockup.
    2) Adds a "For Chapters" tab (#chapters) next to Team, built from the
       partnership guide.

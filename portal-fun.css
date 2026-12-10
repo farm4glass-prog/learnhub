@@ -1,0 +1,115 @@
+/* FARM4GLASS — portal-fun.css
+   Chunky, playful skin for everything inside #portal. CSS only.
+   Load LAST (after elevate.css). */
+
+#portal { position: relative; isolation: isolate; }
+#portal::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 8% 12%, rgba(56,189,248,.22), transparent 70%),
+    radial-gradient(480px 420px at 92% 18%, rgba(245,184,32,.18), transparent 70%),
+    radial-gradient(560px 460px at 78% 92%, rgba(34,197,94,.15), transparent 70%),
+    radial-gradient(rgba(15,95,140,.09) 1.2px, transparent 1.4px) 0 0 / 26px 26px;
+}
+#portal::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(130% 100% at 20% 100%, rgba(34,197,94,.22) 40%, transparent 41%),
+    radial-gradient(110% 90% at 75% 100%, rgba(22,163,74,.18) 40%, transparent 41%);
+}
+#portal .main { position: relative; z-index: 1; }
+
+/* ---------- chunky buttons ---------- */
+#portal .btn, #portal button.btn-primary, #portal .btn-primary, #portal .btn-secondary {
+  border-radius: 999px !important; font-weight: 800 !important; letter-spacing: .01em;
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s !important;
+}
+#portal .btn-primary, #portal button.btn-primary {
+  background: linear-gradient(180deg, #2a9bd6, #167db5) !important; color: #fff !important; border: 0 !important;
+  box-shadow: 0 5px 0 #0c5580, 0 12px 20px rgba(15,95,140,.25) !important;
+}
+#portal .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 7px 0 #0c5580, 0 16px 26px rgba(15,95,140,.28) !important; }
+#portal .btn-primary:active { transform: translateY(5px); box-shadow: 0 0 0 #0c5580, 0 4px 8px rgba(15,95,140,.2) !important; }
+#portal .btn-secondary { border: 2px solid rgba(15,95,140,.25) !important; box-shadow: 0 4px 0 rgba(15,95,140,.18) !important; }
+#portal .btn-secondary:active { transform: translateY(4px); box-shadow: 0 0 0 transparent !important; }
+
+/* ---------- headings ---------- */
+#portal .greeting, #portal .dash-greeting, #portal h1.greeting {
+  background: linear-gradient(90deg, #0f5f8c, #38bdf8 55%, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 800; letter-spacing: -.03em;
+}
+#portal .section-title { position: relative; display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; }
+#portal .section-title::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #f5b820; box-shadow: 0 0 0 4px rgba(245,184,32,.25); flex: none; }
+#portal .section-title::after {
+  content: ""; position: absolute; left: 22px; right: 0; bottom: -7px; height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3q5-4 10 0t10 0 10 0 10 0' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 40px 6px repeat-x;
+}
+
+/* ---------- cards ---------- */
+#portal .stat-card, #portal .widget, #portal .course-card-new {
+  border-radius: 24px !important; border: 2px solid rgba(15,95,140,.1) !important;
+  box-shadow: 0 6px 0 rgba(15,95,140,.1), 0 18px 36px rgba(15,95,140,.1) !important;
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s !important;
+}
+#portal .stat-card:hover, #portal .widget:hover, #portal .course-card-new:hover {
+  transform: translateY(-5px) rotate(-.4deg); box-shadow: 0 10px 0 rgba(15,95,140,.12), 0 26px 46px rgba(15,95,140,.16) !important;
+}
+#portal .stat-card:nth-child(4n+1) { border-top: 6px solid #38bdf8 !important; }
+#portal .stat-card:nth-child(4n+2) { border-top: 6px solid #f5b820 !important; }
+#portal .stat-card:nth-child(4n+3) { border-top: 6px solid #22c55e !important; }
+#portal .stat-card:nth-child(4n+4) { border-top: 6px solid #f97316 !important; }
+
+/* ---------- XP bar ---------- */
+#portal .xp-bar, #portal .progress-bar, #portal .level-bar { height: 16px !important; border-radius: 99px !important; background: rgba(15,95,140,.12) !important; box-shadow: inset 0 3px 4px rgba(15,95,140,.16); overflow: hidden; }
+#portal .xp-fill, #portal .progress-fill, #portal .level-fill {
+  border-radius: 99px !important; position: relative;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.28) 0 9px, transparent 9px 18px), linear-gradient(90deg, #167db5, #38bdf8) !important;
+  background-size: 36px 36px, 100% 100%; animation: pf-stripe 1.6s linear infinite;
+}
+#portal .xp-fill::after, #portal .progress-fill::after, #portal .level-fill::after { content: ""; position: absolute; left: 6px; right: 6px; top: 3px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.5); }
+@keyframes pf-stripe { to { background-position: 36px 0, 0 0; } }
+
+/* ---------- quiz options ---------- */
+#portal .option-btn {
+  border: 2px solid rgba(15,95,140,.18) !important; border-bottom-width: 5px !important; border-radius: 18px !important; font-weight: 700;
+  transition: transform .12s, border-color .15s, background .15s !important;
+}
+#portal .option-btn:hover { border-color: #38bdf8 !important; background: #f0f9ff !important; transform: translateY(-2px); }
+#portal .option-btn:active { transform: translateY(3px); border-bottom-width: 2px !important; }
+#portal .option-btn.correct { border-color: #22c55e !important; background: #dcfce7 !important; }
+#portal .option-btn.incorrect, #portal .option-btn.wrong { border-color: #ef4444 !important; background: #fee2e2 !important; }
+
+/* ---------- streak ---------- */
+#portal .streak-day.done, #portal .streak-dot.done, #portal .streak-day.active {
+  background: radial-gradient(circle at 30% 25%, #fdba4d, #f97316) !important; color: #fff !important; border-color: #ea580c !important;
+  box-shadow: 0 4px 0 #c2410c, 0 8px 14px rgba(249,115,22,.35);
+}
+
+/* ---------- leaderboard podium ---------- */
+#portal .lb-top-label + .lb-row { background: linear-gradient(90deg, #fef3c7, #fff) !important; border: 2px solid #f5b820 !important; box-shadow: 0 5px 0 #d99b06; }
+#portal .lb-top-label + .lb-row + .lb-row { background: linear-gradient(90deg, #e8eef5, #fff) !important; border: 2px solid #b4c2d1 !important; box-shadow: 0 5px 0 #94a3b8; }
+#portal .lb-top-label + .lb-row + .lb-row + .lb-row { background: linear-gradient(90deg, #fde4cf, #fff) !important; border: 2px solid #e0915a !important; box-shadow: 0 5px 0 #c2692b; }
+#portal .lb-row { border-radius: 18px !important; transition: transform .15s; }
+#portal .lb-row:hover { transform: translateX(5px); }
+
+/* ---------- profile avatar ---------- */
+#portal .profile-avatar { position: relative; }
+#portal .profile-avatar::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: -1;
+  background: conic-gradient(#38bdf8, #f5b820, #22c55e, #f97316, #38bdf8); animation: pf-spin 6s linear infinite;
+}
+@keyframes pf-spin { to { transform: rotate(360deg); } }
+
+/* ---------- course card icon wiggle ---------- */
+#portal .course-card-new:hover .course-icon, #portal .course-card-new:hover .card-icon { animation: pf-wiggle .6s ease; }
+@keyframes pf-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
+
+/* ---------- sidebar ---------- */
+#portal .sidebar .nav-item, #portal .sidebar a.nav-item { border-radius: 16px !important; transition: transform .15s, background .15s; }
+#portal .sidebar .nav-item:hover { transform: translateX(4px); }
+#portal .sidebar .nav-item.active { box-shadow: 0 4px 0 rgba(15,95,140,.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  #portal *, #portal *::before, #portal *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 700px) { #portal::after { height: 70px; } }

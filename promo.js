@@ -14,8 +14,8 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ------------------------------------------------------------ settings */
-  const AUDIO_SRC = "promo-track.mp3";          // put this file next to index.html
-  const BEAT = 0.466;                           // the song is ~128.6 BPM
+  const AUDIO_SRC = "promo1-track.mp3";          // put this file next to index.html
+  const BEAT = 0.4902;                          // the song is ~122.4 BPM
   const SCENE_S = BEAT * 8;                     // every scene = 8 beats
   const SCENE_MS = Math.round(SCENE_S * 1000);
 

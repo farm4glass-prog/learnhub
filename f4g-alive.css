@@ -1,0 +1,35 @@
+/* Farm4Glass motion layer. Link LAST. Delete the two tags to undo. */
+@keyframes fa-in{from{opacity:0;translate:28px 0}}
+@keyframes fa-up{from{opacity:0;translate:0 18px}}
+@keyframes fa-hop{30%{translate:0 -14px;scale:1.04}55%{translate:0 0;scale:1.04 .95}75%{translate:0 -5px}}
+@keyframes fa-evolve{0%{opacity:0;scale:.2;filter:brightness(3) blur(8px)}70%{scale:1.18}}
+@keyframes fa-glow{50%{box-shadow:0 0 0 10px rgba(245,184,32,.18),0 0 60px rgba(245,184,32,.65)}}
+@keyframes fa-ripple{to{scale:14;opacity:0}}
+
+.quiz-question-card .question-text{animation:fa-in .35s ease both}
+.quiz-question-card .option-btn:not(.correct):not(.wrong){animation:fa-in .35s ease both}
+.options-list .option-btn:nth-child(2){animation-delay:.05s}
+.options-list .option-btn:nth-child(3){animation-delay:.1s}
+.options-list .option-btn:nth-child(4){animation-delay:.15s}
+.option-btn.correct{box-shadow:0 0 0 4px rgba(5,150,105,.2)}
+
+.sidebar-animal.fa-hop,.animal-card.fa-hop{animation:fa-hop .8s ease}
+#levelUpModal:not(.hidden) .modal-animal{animation:fa-evolve .9s .25s cubic-bezier(.2,.8,.2,1) both}
+#levelUpModal.fa-goat .modal-box{border:3px solid #f5b820;animation:fa-glow 1.6s ease-in-out 3}
+#levelUpModal.fa-goat .modal-animal{font-size:52px;color:#b45309}
+
+#landingPage .nav-links a{position:relative}
+#landingPage .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:3px;border-radius:3px;background:var(--blue);scale:0 1;transition:scale .25s}
+#landingPage .nav-links a:hover::after,#landingPage .nav-links a:focus-visible::after{scale:1 1}
+
+#landingPage .reveal.in :is(.team-card,.guest-card,.roadmap-card){animation:fa-up .6s ease backwards}
+#landingPage .reveal.in :is(.team-card,.guest-card,.roadmap-card):nth-child(2){animation-delay:.12s}
+#landingPage .reveal.in :is(.team-card,.guest-card,.roadmap-card):nth-child(3){animation-delay:.24s}
+#landingPage .reveal.in :is(.team-card,.guest-card):nth-child(n+4){animation-delay:.34s}
+
+.gs-thumb{overflow:hidden;transition:background-size .3s}
+@media (hover:hover){.gs-thumb:hover{background-size:112%}.gs-thumb-blank:hover{background-size:cover}}
+
+.fa-ripple{position:fixed;width:18px;height:18px;margin:-9px;border-radius:50%;background:rgba(56,189,248,.45);pointer-events:none;z-index:9999;animation:fa-ripple .5s ease-out forwards}
+
+@media (prefers-reduced-motion:reduce){.fa-ripple{display:none}}

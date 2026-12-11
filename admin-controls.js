@@ -64,6 +64,14 @@ function render() {
         ${esc($(`#nav-${t}`)?.textContent.trim() || t)}</label>`).join("")}
       <div><button class="admin-btn-sm" data-do="tabs">Save tabs</button></div>
     </div>
+    <div class="widget"><h3>Reduce points</h3>
+      <p class="page-sub">Takes XP off a member's leaderboard total.</p>
+      <label>Member <select id="mnWho"><option value="">Loading...</option></select></label>
+      <label>XP to remove <input type="number" id="mnXp" min="1"></label>
+      <label>Reason (only you see it) <input type="text" id="mnWhy" maxlength="200"></label>
+      <div><button class="admin-btn-sm" data-do="manual">Reduce points</button>
+      <button class="admin-btn-sm ghost" data-do="mundo">Undo their last deduction</button></div>
+    </div>
     <div class="widget"><h3>Inactivity penalty</h3>
       <p class="page-sub">Nothing is deducted until you click Apply. Idle days are counted from when you turn this on.</p>
       <label><input type="checkbox" id="inOn" ${cfg.on ? "checked" : ""}> On</label>
@@ -73,6 +81,49 @@ function render() {
       <button class="admin-btn-sm ghost" data-do="check">Find inactive members</button></div>
       <div id="inList"></div>
     </div>`;
+  members();
+}
+
+async function members(selected = "") {
+  const users = await getDocs(collection(db, "users"));
+  const rows = users.docs.map(d => ({ id: d.id, name: d.data().displayName || "DECA Student",
+    email: d.data().email || "", xp: Math.max(0, (d.data().xp || 0) - (penalties.get(d.id) || 0)) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const sel = $("#mnWho");
+  if (!sel) return;
+  sel.innerHTML = `<option value="">Choose a member</option>` + rows.map(m =>
+    `<option value="${m.id}">${esc(m.name)} (${esc(m.email)}), ${m.xp} XP</option>`).join("");
+  sel.value = selected;
+}
+
+async function manual(undo) {
+  const id = $("#mnWho").value;
+  if (!id) return alert("Choose a member first.");
+  const ref = doc(db, "penaltyRecords", id), penRef = doc(db, "xpPenalties", id);
+  const r = (await getDoc(ref)).data() || {};
+  const total = (await getDoc(penRef)).data()?.total || 0;
+  let next, record;
+  if (undo) {
+    if (!r.last) return alert("Nothing to undo for this member.");
+    next = Math.max(0, total - r.last);
+    record = { last: 0 };
+  } else {
+    const xp = Math.floor(+$("#mnXp").value);
+    if (!(xp > 0)) return alert("Enter how much XP to remove.");
+    const have = (await getDoc(doc(db, "users", id))).data()?.xp || 0;
+    const loss = Math.min(xp, have - total);
+    if (loss <= 0) return alert("This member is already at 0 XP.");
+    next = total + loss;
+    record = { last: loss, reason: $("#mnWhy").value.trim() };
+  }
+  const batch = writeBatch(db);
+  batch.set(penRef, { total: next });
+  batch.set(ref, record, { merge: true });
+  await batch.commit();
+  penalties.set(id, next);
+  $("#mnXp").value = $("#mnWhy").value = "";
+  await members(id);
+  alert(undo ? "Deduction undone." : `Removed ${record.last} XP.`);
 }
 
 async function check() {
@@ -119,6 +170,7 @@ async function act(what, id) {
     return alert("Settings saved.");
   }
   if (what === "check") return check();
+  if (what === "manual" || what === "mundo") return manual(what === "mundo");
 
   const ref = doc(db, "penaltyRecords", id);
   if (what === "exempt" || what === "unexempt") {

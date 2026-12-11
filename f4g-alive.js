@@ -63,25 +63,4 @@
       window.f4gBurst?.(innerWidth * (.25 + i * .25), innerHeight * .4, 40, 220), d));
   });
 
-  // Press ripple
-  const BTN = ".btn-primary, .barn-btn, .next-btn, .complete-btn, .nav-login-btn";
-  addEventListener("pointerdown", e => {
-    if (!e.target.closest(BTN)) return;
-    const r = document.createElement("span");
-    r.className = "fa-ripple";
-    r.style.left = e.clientX + "px"; r.style.top = e.clientY + "px";
-    document.body.appendChild(r);
-    setTimeout(() => r.remove(), 550);
-  });
-
-  // Magnetic buttons, mouse only
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    document.querySelectorAll("#landingPage :is(.btn-primary, .btn-ghost)").forEach(b => {
-      b.addEventListener("pointermove", e => {
-        const r = b.getBoundingClientRect();
-        b.style.translate = `${(e.clientX - r.left - r.width / 2) * .12}px ${(e.clientY - r.top - r.height / 2) * .2}px`;
-      });
-      b.addEventListener("pointerleave", () => b.style.translate = "");
-    });
-  }
 })();

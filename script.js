@@ -2532,6 +2532,7 @@ async function checkAndAwardBadges() {
 // Reads the "leaderboard" collection — the small public projection — never
 // the full user documents.
 async function renderLeaderboard() {
+   if (window.f4gPenalize) lbUsers = window.f4gPenalize(lbUsers, lbMode);
   const container = document.getElementById("leaderboardList");
   if (!container) return;
   container.innerHTML = `<div class="lb-loading">Loading rankings... </div>`;

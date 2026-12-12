@@ -3,9 +3,9 @@
    it swaps out showcase.js's feature tabs and leaves For Chapters alone. */
 (function () {
   "use strict";
+  function build() {
   const features = document.getElementById("features");
-  const oldWrap = features && features.querySelector(".sc-wrap");
-  if (!oldWrap) return;
+  if (!features || features.querySelector(".bn-wrap")) return;
 
   const ANIMALS = ["Chick", "Duckling", "Sheep", "Pig", "Bee", "Cow", "Goat"];
   const opts = (act, list) => list.map((t, i) =>
@@ -124,11 +124,11 @@
       } }
   ];
 
-  const mascot = oldWrap.querySelector(".sc-mascot");
+  const mascot = features.querySelector(".sc-mascot");
   const wrap = document.createElement("div");
-  wrap.className = "sc-wrap";
+  wrap.className = "bn-wrap";
   wrap.innerHTML = `
-    <h2 class="sc-title">Everything inside Farm4Glass<span class="sc-dot">.</span></h2>
+    <h2 class="bn-title">Everything inside Farm4Glass.</h2>
     <p class="bn-intro">Walk the barn. Try each stall to grow your chick into a goat.</p>
     <div class="bn-meter"><div class="bn-bar"><i></i></div><span class="bn-status" aria-live="polite"></span></div>
     <div class="bn-layout">
@@ -136,7 +136,16 @@
       <div><div class="bn-roof"></div><div class="bn-inside"></div></div>
     </div>`;
   if (mascot) wrap.querySelector(".bn-roof").appendChild(mascot);
-  oldWrap.replaceWith(wrap);
+  features.prepend(wrap);
+
+  // Hide whatever other scripts put in this section (old tabs, slider arrows),
+  // now or later. The version roadmap stays.
+  const tidy = () => [...features.children].forEach(el => {
+    if (el !== wrap && !el.matches(".roadmap-section") && !el.querySelector(".roadmap-section"))
+      el.style.setProperty("display", "none", "important");
+  });
+  tidy();
+  new MutationObserver(tidy).observe(features, { childList: true });
 
   const inside = wrap.querySelector(".bn-inside");
   const stalls = [...wrap.querySelectorAll(".bn-stall")];
@@ -175,4 +184,8 @@
 
   open(0);
   meter();
+  }
+  const start = () => setTimeout(build, 0);
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start);
 })();

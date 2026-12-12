@@ -1,52 +1,271 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Farm4Glass Demo Mode</title>
-<link rel="icon" type="image/jpeg" href="Farm4Glass logo.jpg">
-<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="demo.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Farm4Glass Demo Mode</title>
+  <link rel="icon" type="image/jpeg" href="Farm4Glass logo.jpg">
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="units.css">
+  <!-- CHANGE 1 of 4: advisor dashboard styles -->
+  <link rel="stylesheet" href="advisor.css">
+  <!-- Version info block, hidden-course tags, and the nav-only landing views -->
+  <link rel="stylesheet" href="extras.css">
+  <!-- SITE UPDATES: 3-column roadmap, Farm Challenge popup, written-help section,
+       and the dashboard "Submit Written for Review" card + form -->
+  <link rel="stylesheet" href="site-updates.css">
+  <!-- Guest Speakers Videos tab -->
+  <link rel="stylesheet" href="guest-speakers.css">
+  <!-- Badge hover tooltips + Farm Closet -->
+  <link rel="stylesheet" href="farm-closet.css">
+  <!-- Krillion (DECA edition) styles. Skip this link if you paste krillion.css
+       into the end of style.css instead. -->
+  <link rel="stylesheet" href="krillion.css">
+  <!-- GAMES: styles for the Games tab (Word Guess, Connections, etc.) -->
+  <link rel="stylesheet" href="games.css">
+  <!-- FARM CHALLENGE: styles for the Winter Harvest challenge tab + dashboard banner -->
+  <link rel="stylesheet" href="farm-challenge.css">
+  <!-- PROMO STAGE: the interactive overview video under the hero (built by promo.js) -->
+  <!-- SHOWCASE: tabbed features section + For Chapters tab (built by showcase.js) -->
+  <!-- FARM CARDS: packs, binder and trading market (cards.js) -->
+  <link rel="stylesheet" href="barn.css">
+  <link rel="stylesheet" href="cards.css">
+  <!-- CONDENSED SIDEBAR: expandable groups + blue text for the light sidebar.
+       Keep this near the end so it wins over the older .nav-btn rules in style.css. -->
+
+  <!-- LANDING V3: summit hero, trailer popup, swipe cards -->
+  
+  <link rel="stylesheet" href="sidebar-groups.css">
+  <!-- ELEVATE: card spotlight + tilt, scroll bar, button sweep. Keep this LAST. -->
+  <link rel="stylesheet" href="elevate.css">
+  <!-- PORTAL FUN: chunky, playful skin for everything after login. Keep this LAST. -->
+  <link rel="stylesheet" href="portal-fun.css">
+
+  <!-- SIDEBAR FIX: forces the nav text blue no matter what other stylesheet
+       says. Safe to delete once sidebar-condensed.css is confirmed working. -->
+  <style>
+    #portal .sidebar .nav-btn,
+    #portal .sidebar .nav-group-btn,
+    #portal .sidebar .nav-sub-btn {
+      color: #0f5f8c !important;
+      -webkit-text-fill-color: #0f5f8c !important;
+      opacity: 1 !important;
+      font-weight: 700 !important;
+    }
+    #portal .sidebar .nav-btn:hover,
+    #portal .sidebar .nav-group-btn:hover {
+      background: rgba(22,125,181,.12) !important;
+      color: #0a1a2b !important;
+      -webkit-text-fill-color: #0a1a2b !important;
+    }
+    #portal .sidebar .nav-btn.active,
+    #portal .sidebar .nav-group-btn.active {
+      background: linear-gradient(135deg, #4a96d2, #2a5f8f) !important;
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+    }
+    #portal .sidebar .nav-chevron { stroke: #0f5f8c !important; opacity: 1 !important; }
+    #portal .sidebar .nav-sub-inner { border-left-color: rgba(15,95,140,.3) !important; }
+    #portal .sidebar .nav-btn.advisor-btn {
+      color: #92400e !important;
+      -webkit-text-fill-color: #92400e !important;
+    }
+  </style>
+  <link rel="stylesheet" href="f4g-alive.css">
+  <link rel="stylesheet" href="demo.css">
 </head>
 <body>
-<header class="dm-banner">
-  <div><b>You’re exploring Farm4Glass Demo Mode.</b><span>Enjoy a free preview of Marketing Unit 1. Sign up free to unlock all courses, exams, roleplays, and activities.</span></div>
-  <button class="dm-cta" data-signup>Create Free Account →</button>
-</header>
-<nav class="dm-nav">
-  <a href="./">← Farm4Glass home</a>
-  <a href="#courses">Courses</a><a href="#roleplay">Roleplays</a><a href="#practice">Practice</a>
-</nav>
-<main>
-  <section id="courses">
-    <h1>Marketing, Unit 1: Business Law</h1>
-    <div class="dm-video"><iframe src="https://www.youtube-nocookie.com/embed/_eWk3tz2KmE" title="Business Law video lesson" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-    <h2>More Marketing lessons</h2>
-    <div class="dm-grid" id="lessons"></div>
-    <h2>Other cluster courses</h2>
-    <div class="dm-grid" id="clusters"></div>
-  </section>
-  <section id="roleplay">
-    <h2>Roleplay preview</h2>
-    <div class="dm-card">
-      <p><b>You are a promotions assistant for a minor league team. Weeknight attendance is half of weekends.</b></p>
-      <ol><li>Explain the nature of promotion.</li><li>Identify the target market.</li><li>Describe promotional mix elements.</li></ol>
-      <p>Preparation time: 10:00</p>
-      <button class="dm-cta" data-lock="Timed roleplays">Start roleplay (locked)</button>
+
+<div id="portal">
+
+  <!-- SIDEBAR (same markup as the real portal) -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon"></span>
+      <span class="logo-text">Farm4Glass</span>
     </div>
-  </section>
-  <section id="practice">
-    <h2>Practice and games</h2>
-    <div class="dm-grid" id="activities"></div>
-  </section>
-</main>
-<dialog id="lock" aria-labelledby="lockTitle">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-  <h2 id="lockTitle"></h2>
-  <p>You’re currently exploring Demo Mode. Create your free account to access all lessons, practice exams, roleplays, and activities.</p>
-  <button class="dm-cta" data-signup>Sign Up Free →</button>
-  <form method="dialog"><button class="dm-close">Keep browsing</button></form>
-</dialog>
+
+    <div class="sidebar-nav">
+      <button class="nav-btn active" onclick="showTab('dashboard')" id="nav-dashboard">Dashboard</button>
+      <button class="nav-btn" onclick="showTab('courses')" id="nav-courses">Courses</button>
+      <button class="nav-btn" onclick="showTab('speakers')" id="nav-speakers">Guest Speakers</button>
+
+      <div class="nav-group" id="group-practice">
+        <button type="button" class="nav-group-btn" aria-expanded="false">
+          Practice Material
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('roleplays')" id="nav-roleplays">Roleplay</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('practiceExams')" id="nav-practiceExams">Exams</button>
+        </div></div>
+      </div>
+
+      <button class="nav-btn" onclick="showTab('planner')" id="nav-planner">Study Planner</button>
+
+      <div class="nav-group" id="group-profile">
+        <button type="button" class="nav-btn nav-group-btn" data-goto="profile" id="nav-profile" aria-expanded="false">
+          Profile
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('analytics')" id="nav-analytics">Analytics</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('closet')" id="nav-closet">Farm Closet</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('cards')" id="nav-cards">Farm Cards</button>
+        </div></div>
+      </div>
+
+      <div class="nav-group" id="group-play">
+        <button type="button" class="nav-group-btn" aria-expanded="false">
+          Play Center
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('challenge')" id="nav-challenge">Farm Challenge</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('krillion')" id="nav-krillion">Krillion</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('games')" id="nav-games">Games</button>
+        </div></div>
+      </div>
+
+      <div class="nav-group" id="group-more">
+        <button type="button" class="nav-group-btn" aria-expanded="false">
+          More
+          <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">
+          <button class="nav-btn nav-sub-btn" onclick="showTab('leaderboard')" id="nav-leaderboard">Leaderboard</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('calendar')" id="nav-calendar">Calendar</button>
+          <button class="nav-btn nav-sub-btn" onclick="showTab('blog')" id="nav-blog">Blog</button>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-animal" id="sidebarAnimal">
+      <div class="sa-info">
+        <div class="sa-name">Baby Goat</div>
+        <div class="sa-xp">0 / 100 XP</div>
+        <div class="sa-bar"><div class="sa-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <button class="logout-btn" data-signup>
+      <span>→</span> Sign Up Free
+    </button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainContent">
+
+    <div class="mobile-header">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <span>Farm4Glass</span>
+    </div>
+
+    <div class="demo-banner">
+      <div><b>You’re exploring Farm4Glass Demo Mode.</b>
+        <span>Enjoy a free preview of Marketing Unit 1. Sign up free to unlock all courses, exams, roleplays, and activities.</span></div>
+      <button class="btn-primary" data-signup>Create Free Account →</button>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="dashboard" class="tab-content active">
+      <div class="dash-header">
+        <div>
+          <h1>Welcome, Guest!</h1>
+          <p class="dash-sub">The barn's open! Time to level up your DECA game!</p>
+        </div>
+        <button class="barn-btn" onclick="showTab('courses')">Enter the Barn →</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Total XP</div></div>
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Day Streak</div></div>
+        <div class="stat-card"><div class="stat-value">Baby Goat</div><div class="stat-label">Farm Level</div></div>
+        <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Lessons Done</div></div>
+      </div>
+
+      <div class="dash-two-col">
+        <div class="dash-left">
+          <div class="animal-card" id="dashAnimalCard">
+            <div class="ac-left">
+              <div class="ac-info">
+                <div class="ac-name">Baby Goat</div>
+                <div class="ac-tagline">"Just hatched on the farm!"</div>
+                <div class="ac-level">Level 1</div>
+              </div>
+            </div>
+            <div class="ac-right">
+              <div class="ac-next-label">Next up</div>
+              <div class="ac-next-name">Chick</div>
+            </div>
+          </div>
+          <div class="xp-bar-row"><span><span>0</span> XP</span><span>100 XP to evolve</span></div>
+          <div class="xp-bar-outer"><div class="xp-bar-inner" style="width:0%"></div></div>
+
+          <h2 class="section-title">Start here</h2>
+          <div id="featuredCourses"></div>
+        </div>
+
+        <div class="dash-right">
+          <div class="widget">
+            <div class="widget-header"><span>Daily Streak</span><span class="widget-badge">Best: 0d</span></div>
+            <div class="streak-days" id="streakDays"></div>
+            <div class="streak-count-box"><span class="streak-count-num">0</span><span></span></div>
+            <p class="streak-msg">Start your streak today!</p>
+          </div>
+          <div class="widget">
+            <div class="widget-header"><span>Farm Badges</span></div>
+            <div class="badges-grid" id="dashBadges"></div>
+            <p class="badge-msg">Complete lessons to earn your first badge! Hover a badge to see how to earn it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COURSES ===== -->
+    <div id="courses" class="tab-content hidden">
+      <h1>Course Catalog</h1>
+      <p class="page-sub">Master every DECA competitive event with structured learning pathways</p>
+      <div class="course-search-row">
+        <div class="search-wrap"><input type="text" id="courseSearch" placeholder="Search courses..." oninput="filterCourses()"></div>
+      </div>
+      <div class="category-filters" id="categoryFilters"></div>
+      <div class="course-grid" id="courseGrid"></div>
+    </div>
+
+    <!-- ===== COURSE / UNIT VIEW ===== -->
+    <div id="lessonView" class="tab-content hidden"><div id="lessonViewContent"></div></div>
+
+    <!-- ===== PRACTICE ROLEPLAYS ===== -->
+    <div id="roleplays" class="tab-content hidden">
+      <h1>Practice Roleplays</h1>
+      <p class="page-sub">Practice roleplays written by the Farm4Glass team, sorted by event. Pick your event, then work through them out loud and on the clock.</p>
+      <div id="roleplaysContent"></div>
+    </div>
+
+    <!-- ===== PRACTICE EXAMS ===== -->
+    <div id="practiceExams" class="tab-content hidden">
+      <h1>Practice Exams</h1>
+      <p class="page-sub">Choose a cluster, select your competition level, and work through five practice exams.</p>
+      <div id="practiceExamsContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOCK MODAL (uses the portal's own modal styles) -->
+<div class="modal-overlay hidden" id="lockModal">
+  <div class="modal-box">
+    <div class="demo-lock-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h2 id="lockTitle">Unlock this</h2>
+    <p>You’re currently exploring Demo Mode. Create your free account to access all lessons, practice exams, roleplays, and activities.</p>
+    <button class="btn-primary" data-signup>Sign Up Free →</button>
+    <button class="demo-keep" id="lockClose">Keep browsing</button>
+  </div>
+</div>
+
+<script src="sidebar-groups.js"></script>
 <script src="demo.js" type="module"></script>
 </body>
 </html>

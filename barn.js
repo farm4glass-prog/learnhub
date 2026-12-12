@@ -8,6 +8,21 @@
   if (!features || features.querySelector(".bn-wrap")) return;
 
   const ANIMALS = ["Chick", "Duckling", "Sheep", "Pig", "Bee", "Cow", "Goat"];
+  const SOUNDS = ["Cheep!", "Quack!", "Baa!", "Oink!", "Bzz!", "Moo!", "Maa!"];
+  const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const e = (x, y, rx, ry, f) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+  const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+  const eyes = c(18, 22, 2.4, "#0a1a2b") + c(30, 22, 2.4, "#0a1a2b");
+  const FACES = [
+    c(24, 26, 17, "#ffe066") + p("M20 10q4-9 6 0q5-6 3 2z", "#ffc93c") + eyes + p("M20 27h8l-4 6z", "#f08c00"),
+    c(24, 25, 17, "#ffd43b") + eyes + e(24, 31, 11, 5, "#f76707"),
+    [[14,14],[24,10],[34,14],[10,25],[38,25],[15,37],[33,37],[24,39]].map(([x, y]) => c(x, y, 9, "#fff")).join("") + e(24, 25, 12, 13, "#495057") + c(19, 22, 2.4, "#fff") + c(29, 22, 2.4, "#fff"),
+    p("M8 20l2-15l13 7z", "#f783ac") + p("M40 20l-2-15l-13 7z", "#f783ac") + c(24, 26, 17, "#ffa8c5") + eyes + e(24, 31, 8, 6, "#f06595") + c(21, 31, 1.6, "#862e4c") + c(27, 31, 1.6, "#862e4c"),
+    e(10, 18, 8, 11, "#d0ebff") + e(38, 18, 8, 11, "#d0ebff") + c(24, 27, 15, "#fcc419") + p("M11 30h26l-3 5h-20z", "#212529") + p("M19 13l-4-9M29 13l4-9", "none").replace('fill="none"', 'stroke="#212529" stroke-width="2.5"') + eyes,
+    e(9, 17, 7, 4, "#495057") + e(39, 17, 7, 4, "#495057") + c(24, 25, 16, "#fff") + p("M10 18q9-12 14 0q-6 9-14 0z", "#343a40") + eyes + e(24, 34, 11, 7, "#ffc9c9"),
+    p("M16 14q-12-2-10-12q4 8 14 7z", "#c8862a") + p("M32 14q12-2 10-12q-4 8-14 7z", "#c8862a") + e(9, 23, 8, 4, "#f2c9a0") + e(39, 23, 8, 4, "#f2c9a0") + e(24, 26, 14, 16, "#fdf4e3") + eyes + e(24, 33, 6, 4, "#f2c9a0") + p("M20 41h8l-4 7z", "#e9d8b4")
+  ];
+  const face = i => `<svg viewBox="0 0 48 48" aria-hidden="true">${FACES[i]}</svg>`;
   const opts = (act, list) => list.map((t, i) =>
     `<button type="button" class="bn-opt" data-act="${act}" data-v="${i}" aria-pressed="false">${t}</button>`).join("");
   const press = btn => btn.parentElement.querySelectorAll("button").forEach(b => {
@@ -124,8 +139,7 @@
       } }
   ];
 
-  const mascot = features.querySelector(".sc-mascot");
-  const wrap = document.createElement("div");
+    const wrap = document.createElement("div");
   wrap.className = "bn-wrap";
   wrap.innerHTML = `
     <h2 class="bn-title">Everything inside Farm4Glass.</h2>
@@ -133,9 +147,13 @@
     <div class="bn-meter"><div class="bn-bar"><i></i></div><span class="bn-status" aria-live="polite"></span></div>
     <div class="bn-layout">
       <div class="bn-stalls">${STALLS.map((s, i) => `<button type="button" class="bn-stall" data-i="${i}">${s.tab}</button>`).join("")}</div>
-      <div><div class="bn-roof"></div><div class="bn-inside"></div></div>
+      <div class="bn-building">
+        <div class="bn-roof"><span class="bn-vane" aria-hidden="true"></span><button type="button" class="bn-loft" aria-label="Say hi to your animal"></button><span class="bn-bubble" aria-live="polite"></span></div>
+        <div class="bn-inside"></div>
+        <div class="bn-floor">${ANIMALS.map((a, i) => `<button type="button" data-say="${SOUNDS[i]}" aria-label="${a}: ${SOUNDS[i]}" style="--d:${i * .35}s">${face(i)}</button>`).join("")}</div>
+        <div class="bn-yard" aria-hidden="true"></div>
+      </div>
     </div>`;
-  if (mascot) wrap.querySelector(".bn-roof").appendChild(mascot);
   features.prepend(wrap);
 
   // Hide whatever other scripts put in this section (old tabs, slider arrows),
@@ -150,14 +168,45 @@
   const inside = wrap.querySelector(".bn-inside");
   const stalls = [...wrap.querySelectorAll(".bn-stall")];
   const tried = new Set(), ctx = {};
-  let idx = 0;
+  let idx = 0, level = 0, hush;
+  const loft = wrap.querySelector(".bn-loft"), bubble = wrap.querySelector(".bn-bubble");
+
+  function talk() {
+    bubble.textContent = SOUNDS[level];
+    bubble.classList.add("show");
+    loft.classList.remove("hop"); void loft.offsetWidth; loft.classList.add("hop");
+    clearTimeout(hush); hush = setTimeout(() => bubble.classList.remove("show"), 1400);
+  }
+  loft.addEventListener("click", talk);
+  wrap.querySelectorAll(".bn-floor button").forEach(b => b.addEventListener("click", () => {
+    b.classList.add("say");
+    setTimeout(() => b.classList.remove("say"), 1200);
+  }));
+
+  // straw flies when a stall is finished
+  function burst() {
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement("i");
+      s.className = "bn-straw";
+      s.style.setProperty("--x", (Math.random() - .5) * 520 + "px");
+      s.style.setProperty("--y", (Math.random() - .7) * 320 + "px");
+      s.style.setProperty("--r", Math.random() * 720 + "deg");
+      inside.appendChild(s);
+      setTimeout(() => s.remove(), 1000);
+    }
+  }
 
   function meter() {
     const n = tried.size, total = STALLS.length;
+    level = Math.floor((n * 6) / total);
+    loft.innerHTML = face(level);
+    wrap.querySelectorAll(".bn-floor button").forEach((s, i) => {
+      s.classList.toggle("got", i <= level); s.classList.toggle("now", i === level);
+    });
     wrap.querySelector(".bn-bar i").style.width = (n / total) * 100 + "%";
     wrap.querySelector(".bn-status").textContent = n === total
       ? "Goat status reached. Sign in to do it for real."
-      : `${ANIMALS[Math.floor((n * 6) / total)]}: ${n} of ${total} stalls tried`;
+      : `${ANIMALS[level]}: ${n} of ${total} stalls tried`;
     stalls.forEach((b, i) => b.classList.toggle("done", tried.has(i)));
     wrap.classList.toggle("goat", n === total);
   }
@@ -172,7 +221,7 @@
       <div class="bn-demo">${s.ui()}<p class="bn-say" aria-live="polite"></p></div>`;
   }
 
-  const done = ok => { if (ok) { tried.add(idx); meter(); } };
+  const done = ok => { if (ok && !tried.has(idx)) { tried.add(idx); meter(); burst(); talk(); } };
   stalls.forEach(b => b.addEventListener("click", () => open(+b.dataset.i)));
   inside.addEventListener("click", e => {
     const btn = e.target.closest("button[data-act]");

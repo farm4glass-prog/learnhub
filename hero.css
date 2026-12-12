@@ -1,0 +1,39 @@
+/* FARM4GLASS — hero.css */
+#landingPage .hx { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; max-width: 1240px; margin: 0 auto; padding: 120px 28px 60px; }
+.hx h1 { font-family: 'League Spartan', sans-serif; font-size: clamp(44px, 5.6vw, 80px); font-weight: 800; line-height: 1; letter-spacing: -.03em; color: #0a1a2b; text-wrap: balance; }
+.hx-copy > p { font-size: 18px; line-height: 1.6; color: #3d5f80; max-width: 28em; margin: 22px 0 28px; }
+.hx-btns, .hx-minor { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.hx-ghost { padding: 14px 24px; border-radius: 99px; border: 2px solid #0f5f8c; color: #0f5f8c; font-weight: 700; text-decoration: none; }
+.hx-minor { margin-top: 16px; }
+.hx-minor a, .hx-minor button { all: unset; cursor: pointer; font-size: 14px; font-weight: 700; color: #0f5f8c; text-decoration: underline; }
+.hx .hero-stats-row { display: flex; flex-wrap: wrap; gap: 30px; margin-top: 36px; }
+.hx-stage { position: relative; min-height: 600px; display: flex; align-items: center; }
+.hx-stage .f3-scene { max-width: 500px; }
+.hx-card { position: absolute; z-index: 5; background: rgba(255,255,255,.96); border-radius: 18px; padding: 16px; box-shadow: 0 16px 40px rgba(15,95,140,.2); color: #0a1a2b; }
+.hx-card small { display: block; font-size: 11px; font-weight: 700; color: #5b7a98; margin-bottom: 6px; }
+.hx-card b { display: block; font-size: 14px; line-height: 1.35; }
+.hx-card span { display: block; font-size: 12px; font-weight: 700; color: #0f5f8c; margin-top: 6px; }
+.hx-q { top: 0; left: 0; width: 230px; }
+.hx-q button { font: 700 12px Montserrat, sans-serif; margin: 10px 6px 0 0; padding: 8px 12px; border-radius: 10px; border: 2px solid #d6e4f2; background: #fff; color: #0a1a2b; cursor: pointer; }
+.hx-q button.right { background: #dcfce7; border-color: #22c55e; }
+.hx-q button.wrong { background: #fee2e2; border-color: #ef4444; }
+.hx-xp { right: 0; bottom: 70px; width: 210px; }
+.hx-xp i { display: block; height: 8px; margin-top: 10px; border-radius: 99px; background: #dbe8f4; overflow: hidden; }
+.hx-xp u { display: block; height: 100%; width: 74%; background: #167db5; animation: hx-fill 1.4s ease .4s both; }
+.hx-rp { top: 40px; right: 0; text-align: center; }
+.hx-rp .hx-time { font-size: 34px; color: #0f5f8c; font-variant-numeric: tabular-nums; }
+.hx-badges { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.hx-badges li { background: #fde68a; color: #7c3a0a; font-size: 12px; font-weight: 800; padding: 8px 14px; border-radius: 99px; animation: hx-float 4s ease-in-out infinite; }
+.hx-badges li:nth-child(2) { animation-delay: .7s; }
+.hx-badges li:nth-child(3) { animation-delay: 1.4s; }
+@keyframes hx-float { 50% { transform: translateY(-6px); } }
+@keyframes hx-fill { from { width: 0; } }
+.hx a:focus-visible, .hx button:focus-visible { outline: 3px solid #f5b820; outline-offset: 3px; }
+@media (max-width: 900px) {
+  #landingPage .hx { grid-template-columns: minmax(0, 1fr); padding: 100px 18px 40px; }
+  .hx-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+  .hx-stage .f3-scene, .hx-badges { grid-column: 1 / -1; }
+  .hx-card, .hx-badges { position: static; width: auto; }
+  .hx-q { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .hx-xp u, .hx-badges li { animation: none; } }

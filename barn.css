@@ -1,4 +1,6 @@
 /* FARM4GLASS — barn.css. Load after showcase.css. */
+#features .bn-wrap { display: block !important; width: 100%; max-width: 1140px; margin: 0 auto 90px; grid-column: 1 / -1; }
+.bn-title { font-size: clamp(38px, 6vw, 84px); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: #0a1a2b; }
 .bn-intro { font-size: 18px; color: #3d5f80; margin: 18px 0 20px; }
 .bn-meter { margin-bottom: 26px; font-weight: 700; font-size: 14px; color: #0f5f8c; }
 .bn-bar { height: 14px; border-radius: 99px; background: #dbe8f4; overflow: hidden; margin-bottom: 8px; }
@@ -61,7 +63,7 @@
 @keyframes bn-flip { from { transform: rotateX(90deg); } }
 .bn-range { width: 100%; accent-color: #167db5; }
 .bn-level { font-size: 40px; font-weight: 800; letter-spacing: -.04em; margin-top: 12px; color: #0f5f8c; }
-#features .sc-wrap button:focus-visible { outline: 3px solid #f5b820; outline-offset: 2px; }
+#features .bn-wrap button:focus-visible { outline: 3px solid #f5b820; outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .bn-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }

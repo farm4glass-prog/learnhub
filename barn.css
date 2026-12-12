@@ -8,17 +8,40 @@
 .goat .bn-bar i { background: #f5b820; }
 
 .bn-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
-.bn-stalls { display: flex; flex-direction: column; gap: 8px; padding-top: 70px; }
+.bn-stalls { display: flex; flex-direction: column; gap: 8px; padding-top: 150px; }
 .bn-stall, .bn-opt, .bn-go, .bn-dots button { font-family: 'Montserrat', sans-serif; font-weight: 700; cursor: pointer; }
 .bn-stall { position: relative; text-align: left; font-size: 15px; padding: 14px 36px 14px 18px; background: #fff; color: #0a1a2b; border: 2px solid #c9dcec; border-radius: 12px; transition: transform .2s, background .2s; }
 .bn-stall:hover { transform: translateX(5px); }
 .bn-stall.active { background: #0f5f8c; border-color: #0f5f8c; color: #fff; }
 .bn-stall.done::after { content: ""; position: absolute; right: 14px; top: 50%; width: 11px; height: 11px; margin-top: -6px; border-radius: 50%; background: #f5b820; }
 
-.bn-roof { position: relative; height: 90px; }
-.bn-roof::before { content: ""; position: absolute; inset: 0; background: #0f5f8c; clip-path: polygon(0 100%, 9% 42%, 50% 0, 91% 42%, 100% 100%); }
-.bn-roof .sc-mascot { position: absolute; left: calc(50% - 38px); right: auto; bottom: -12px; width: 76px; animation: none; }
-.bn-inside { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; min-height: 420px; align-items: center; padding: 32px; background: #e8f3fc; border: 10px solid #0f5f8c; border-radius: 0 0 24px 24px; }
+.bn-building { min-width: 0; }
+.bn-roof { position: relative; height: 150px; }
+.bn-roof::before, .bn-roof::after { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(0 100%, 10% 45%, 30% 18%, 50% 8%, 70% 18%, 90% 45%, 100% 100%); filter: drop-shadow(0 0 0 #fff); }
+.bn-roof::after { inset: 9px 9px 0; background: repeating-linear-gradient(90deg, #167db5 0 26px, #0f5f8c 26px 29px); }
+.bn-loft { position: absolute; z-index: 2; left: calc(50% - 46px); bottom: 14px; width: 92px; height: 100px; padding: 12px 10px 4px; cursor: pointer; background: #0a2c47; border: 6px solid #fff; border-radius: 46px 46px 8px 8px; }
+.bn-loft svg { width: 100%; height: 100%; }
+.bn-loft.hop svg { animation: bn-hop .5s ease; }
+.bn-bubble { position: absolute; z-index: 3; left: calc(50% + 56px); bottom: 80px; background: #fff; color: #0a1a2b; font-weight: 800; padding: 8px 14px; border-radius: 16px 16px 16px 2px; box-shadow: 0 8px 20px rgba(10,26,43,.2); opacity: 0; transform: scale(.5); transition: .2s; }
+.bn-bubble.show { opacity: 1; transform: none; }
+.bn-vane { position: absolute; left: calc(50% - 22px); top: -20px; width: 44px; height: 8px; background: #f5b820; clip-path: polygon(0 50%, 25% 0, 25% 30%, 75% 30%, 100% 0, 90% 50%, 100% 100%, 75% 70%, 25% 70%, 25% 100%); }
+.goat .bn-vane { animation: bn-spin 1.2s linear infinite; }
+.bn-yard { height: 38px; margin: -4px -8px 0; border-radius: 0 0 40% 40%; background: repeating-linear-gradient(90deg, transparent 0 22px, #fff 22px 30px, transparent 30px 40px) top / 100% 30px no-repeat, linear-gradient(#fff, #fff) 0 9px / 100% 5px no-repeat, linear-gradient(transparent 55%, #69b34c 55%); }
+.bn-floor { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: end; padding: 0 8px; background: #e8f3fc; border: solid #0f5f8c; border-width: 0 10px 10px; }
+.bn-floor button { position: relative; height: 74px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bn-floor button::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 26px; border-radius: 6px; border: 2px solid #c98708; background: repeating-linear-gradient(100deg, #f5b820 0 6px, #ffd966 6px 9px, #e39f0b 9px 11px); }
+.bn-floor svg { position: absolute; left: 50%; bottom: 16px; width: 52px; max-width: 100%; height: 52px; transform: translate(-50%, 55%); transition: transform .5s cubic-bezier(.18,1.5,.4,1); }
+.bn-floor .got svg { transform: translate(-50%, 0); animation: bn-bob 2.4s ease-in-out var(--d) infinite; }
+.bn-floor button:hover svg, .bn-floor .say svg { transform: translate(-50%, -6px); }
+.bn-floor .say::after { content: attr(data-say); position: absolute; z-index: 3; left: 50%; bottom: 72px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #0a1a2b; font: 800 12px 'Montserrat', sans-serif; padding: 6px 10px; border-radius: 12px; box-shadow: 0 6px 16px rgba(10,26,43,.22); }
+@keyframes bn-bob { 50% { margin-bottom: 6px; } }
+
+.bn-straw { position: absolute; z-index: 5; left: 50%; top: 55%; width: 16px; height: 4px; border-radius: 2px; background: #f5b820; pointer-events: none; animation: bn-fly 1s ease-out forwards; }
+@keyframes bn-fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+@keyframes bn-hop { 40% { transform: translateY(-9px) rotate(-6deg); } 70% { transform: translateY(0) rotate(5deg); } }
+@keyframes bn-spin { to { transform: rotateY(360deg); } }
+
+.bn-inside { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; min-height: 420px; align-items: center; padding: 32px; background: #e8f3fc; border: 10px solid #0f5f8c; border-radius: 0; }
 .bn-copy h3 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; color: #0a1a2b; margin-bottom: 14px; }
 .bn-copy p { line-height: 1.65; color: #3d5f80; }
 .bn-demo { background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 16px 40px rgba(15,95,140,.16); color: #0a1a2b; }
@@ -69,10 +92,13 @@
   .bn-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .bn-stalls { flex-direction: row; overflow-x: auto; padding: 4px 0 8px; }
   .bn-stall { flex: none; }
+  .bn-floor { border-width: 0 7px 7px; padding: 0 2px; gap: 2px; }
+  .bn-bubble { left: calc(50% + 40px); bottom: 104px; }
   .bn-inside { grid-template-columns: minmax(0, 1fr); padding: 20px 14px; border-width: 7px; gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bn-tiles span { animation: none !important; }
+  .bn-tiles span, .bn-floor svg, .bn-loft svg, .bn-vane { animation: none !important; }
+  .bn-straw { display: none; }
   .bn-doors { display: none; }
   .bn-stall, .bn-bar i { transition: none; }
 }

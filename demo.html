@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm4Glass Demo Mode</title>
+<link rel="icon" type="image/jpeg" href="Farm4Glass logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="dm-banner">
+  <div><b>You’re exploring Farm4Glass Demo Mode.</b><span>Enjoy a free preview of Marketing Unit 1. Sign up free to unlock all courses, exams, roleplays, and activities.</span></div>
+  <button class="dm-cta" data-signup>Create Free Account →</button>
+</header>
+<nav class="dm-nav">
+  <a href="./">← Farm4Glass home</a>
+  <a href="#courses">Courses</a><a href="#roleplay">Roleplays</a><a href="#practice">Practice</a>
+</nav>
+<main>
+  <section id="courses">
+    <h1>Marketing, Unit 1: Business Law</h1>
+    <div class="dm-video"><iframe src="https://www.youtube-nocookie.com/embed/_eWk3tz2KmE" title="Business Law video lesson" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <h2>More Marketing lessons</h2>
+    <div class="dm-grid" id="lessons"></div>
+    <h2>Other cluster courses</h2>
+    <div class="dm-grid" id="clusters"></div>
+  </section>
+  <section id="roleplay">
+    <h2>Roleplay preview</h2>
+    <div class="dm-card">
+      <p><b>You are a promotions assistant for a minor league team. Weeknight attendance is half of weekends.</b></p>
+      <ol><li>Explain the nature of promotion.</li><li>Identify the target market.</li><li>Describe promotional mix elements.</li></ol>
+      <p>Preparation time: 10:00</p>
+      <button class="dm-cta" data-lock="Timed roleplays">Start roleplay (locked)</button>
+    </div>
+  </section>
+  <section id="practice">
+    <h2>Practice and games</h2>
+    <div class="dm-grid" id="activities"></div>
+  </section>
+</main>
+<dialog id="lock" aria-labelledby="lockTitle">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+  <h2 id="lockTitle"></h2>
+  <p>You’re currently exploring Demo Mode. Create your free account to access all lessons, practice exams, roleplays, and activities.</p>
+  <button class="dm-cta" data-signup>Sign Up Free →</button>
+  <form method="dialog"><button class="dm-close">Keep browsing</button></form>
+</dialog>
+<script src="demo.js" type="module"></script>
+</body>
+</html>

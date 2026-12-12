@@ -1,10 +1,3 @@
-/* FARM4GLASS — promo.js
-   - Trailer sits NEXT TO the hero text (not below it), 8 scenes built from mock site UI
-   - Music: promo-track.mp3 (30s clip cut on the beat; scenes are 8 beats each so cuts land on the music)
-   - Small UI sound effects are synthesized live (no extra files)
-   - Interactive layer: cursor light, magnetic buttons, ripples, card spotlight + tilt, scroll bar
-   - Feature story, Team tab, animal hop (kept from the current version)
-   Plain script, no dependencies. index.html needs no changes. */
 (function () {
   "use strict";
 

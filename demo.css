@@ -1,0 +1,31 @@
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 150px; }
+body { font-family: Montserrat, sans-serif; color: #0a1a2b; background: #f0f6fd; line-height: 1.55; }
+h1, h2 { font-family: 'League Spartan', sans-serif; line-height: 1.15; }
+h1 { font-size: clamp(28px, 5vw, 44px); margin-bottom: 18px; }
+h2 { font-size: 26px; margin: 40px 0 16px; }
+.dm-banner { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; padding: 12px 5%; background: #0f3d5f; color: #fff; font-size: 14px; }
+.dm-banner span { display: block; opacity: .9; }
+.dm-banner > div { flex: 1 1 280px; }
+.dm-cta { font: 700 14px Montserrat, sans-serif; color: #fff; background: #167db5; border: 2px solid #fff; border-radius: 99px; padding: 11px 20px; cursor: pointer; }
+.dm-nav { display: flex; flex-wrap: wrap; gap: 20px; padding: 16px 5%; font-weight: 700; }
+a { color: #0f5f8c; }
+main { max-width: 1000px; margin: 0 auto; padding: 10px 20px 80px; }
+.dm-video { aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #0a1a2b; }
+.dm-video iframe { width: 100%; height: 100%; border: 0; }
+.dm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.dm-card { background: #fff; border: 1px solid #d6e4f2; border-radius: 18px; padding: 20px; }
+.dm-card ol { margin: 12px 0; padding-left: 20px; }
+.dm-card p:last-of-type { margin-bottom: 14px; }
+.dm-locked { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform .2s; }
+.dm-locked:hover { transform: translateY(-3px); }
+.dm-locked span { font-size: 13px; color: #3d5f80; }
+.dm-locked em { font-style: normal; font-size: 12px; font-weight: 700; color: #92400e; background: #fde68a; border-radius: 99px; padding: 3px 12px; }
+dialog { margin: auto; width: min(420px, 92vw); border: 0; border-radius: 24px; padding: 30px; text-align: center; }
+dialog::backdrop { background: rgba(10,26,43,.6); }
+dialog svg { width: 48px; fill: none; stroke: #167db5; stroke-width: 1.8; }
+dialog h2 { margin: 10px 0; }
+dialog p { margin-bottom: 18px; font-size: 14px; }
+.dm-close { margin-top: 12px; border: 0; background: none; font: 600 13px Montserrat, sans-serif; color: #3d5f80; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid #f5b820; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .dm-locked { transition: none; } }

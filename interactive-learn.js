@@ -158,8 +158,54 @@ SWOT analysis|Reviews strengths, weaknesses, opportunities and threats|A yearly 
 PEST analysis|Studies political, economic, social and technological forces|Checking new laws and trends
 Target market|The specific group a business aims to attract|Teen athletes
 Geographic segmentation|Grouping customers by location|Coastal vs. inland shoppers
-Psychographic segmentation|Grouping customers by lifestyle and personality|Eco-minded buyers`
+Psychographic segmentation|Grouping customers by lifestyle and personality|Eco-minded buyers`,
+"entrepreneurship": `
+#Protecting ideas
+Trademark|Protects a word, symbol or phrase that identifies a brand|A logo
+Patent|Gives an inventor exclusive rights to an invention for a limited time|A new kind of engine
+Copyright|Protects original creative works|A song
+Trade secret|Valuable information a business keeps confidential|A secret recipe
+Confidentiality agreement|A promise not to disclose private information|An employee signs before seeing formulas`,
+"human-resource-management": `
+#How companies are organized
+Vertical organization|A hierarchy with a clear chain of command|Orders pass down level by level
+Horizontal organization|Self-managing teams share decision making|A team sets its own goals
+Matrix organization|Workers answer to more than one leader|A designer on two project teams
+Middle management|Carries out top leaders' plans, often by running departments|A marketing department head
+Total rewards|Pay, benefits, balance, recognition and development combined|Salary plus training and time off`,
+"marketing": `
+#The five utilities
+Form utility|Value added by turning materials into a usable product|Wheat becomes bread
+Place utility|Value added by having a product where buyers want it|A vending machine at the gym
+Time utility|Value added by offering a product when buyers want it|A 24-hour store
+Possession utility|Value added by making it easier to own a product|Offering payment plans
+Information utility|Value added by telling buyers about a product|A helpful label
+#The marketing mix
+Product|The mix element covering the item itself, including its warranty|Adding a new flavor
+Price|The mix element covering what customers pay|Setting a student rate
+Place|The mix element covering where a product is sold|Choosing online only
+Promotion|The mix element covering how customers hear about an offer|Running ads
+Marketing concept|Succeeding by satisfying customer needs|Designing around user complaints`,
+"professional-development": `
+#Goals
+Specific goal|States exactly what will be achieved|"Improve my cluster exam score"
+Measurable goal|Can be tracked with numbers|"Score 80 or higher"
+Time-bound goal|Has a deadline|"By the district conference"
+Strategic goal|A long-term aim, usually over a year|A five-year expansion
+Tactical goal|A short-term aim, usually under a year|This quarter's sign-ups`,
+"strategic-management": `
+#Running the business
+Planning|Setting objectives and deciding how to reach them|Writing next year's strategy
+Organizing|Arranging people and resources to carry out plans|Assigning team roles
+Directing|Leading and motivating employees|Coaching staff
+Controlling|Comparing results with standards and adjusting|Reviewing monthly sales against targets
+Enterprise risk management|Identifying and handling risks across the whole organization|Ranking threats and planning responses`
 };
+
+// Other spellings of unit titles that should open the same path.
+const ALIASES = { "communication": "communications", "hrm": "human-resource-management",
+  "human-resources-management": "human-resource-management",
+  "financial-analysis-financial-intelligence": "financial-analysis" };
 
 const DAY = 86400000;
 const db = getFirestore(getApp()), auth = getAuth(getApp());
@@ -274,7 +320,8 @@ function finish(s, misses) {
 function addTab() {
   const bar = $("#unitTabs"), title = $(".unit-view-head h1");
   if (!bar || !title || !auth.currentUser || bar.querySelector(".il-tab")) return;
-  const slug = title.textContent.replace(/^Unit\s*\d+\s*:?\s*/i, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  let slug = title.textContent.replace(/^Unit\s*\d+\s*:?\s*/i, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  slug = ALIASES[slug] || slug;
   if (!UNITS[slug] || !bar.textContent.includes("Practice questions")) return;
   if (key !== slug || !$("#unitPane .il")) open = false;
   const btn = document.createElement("button");

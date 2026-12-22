@@ -102,7 +102,63 @@ Intrinsic motivation|Drive that comes from within|Studying because you enjoy it
 Extrinsic motivation|Drive from outside rewards or pressure|Working for a bonus
 Quality circle|A group that meets to solve work problems and improve|Staff fixing a slow checkout
 Primary diversity dimension|A trait you generally can't change|Age
-Secondary diversity dimension|A trait that can change over life|Education level`
+Secondary diversity dimension|A trait that can change over life|Education level`,
+"economics": `
+#How economies work
+Scarcity|Limited resources force people and nations to choose|Not every want can be met
+GDP|Total value of goods and services produced inside a country in a period|A foreign-owned factory in the U.S. counts
+Seller's market|Demand is high and supply is limited|A sold-out sneaker
+Buyer's market|Supply is high and demand is weak|Many homes for sale, few shoppers
+Recession|A slowdown with less spending and rising unemployment|Businesses cut production`,
+"pricing": `
+#Pricing moves
+Price skimming|Start high, then lower the price over time|A new game console
+Price fixing|Competitors illegally agree on what to charge|Two gas stations set one price together
+Cost-plus pricing|Add a set markup to the unit cost|A $10 item plus 40%
+Price floor|A minimum price, usually set by government|Minimum wage
+Price ceiling|A maximum price, usually set by government|Rent control`,
+"financial-analysis": `
+#Reading the money
+Income statement|Shows revenue and expenses over a period of time|This year's profit report
+Balance sheet|Shows assets, liabilities and equity at one point in time|Finances on December 31
+Gross profit|Revenue minus cost of goods sold|$100 in sales minus $60 in product cost
+Net profit|What remains after all expenses|Money left after rent and salaries too
+Accounts receivable|Money customers still owe the business|An unpaid invoice you sent`,
+"operations": `
+#Ordering supplies
+Standing order|A set amount delivered at regular intervals|Milk every Monday
+Advance order|Placed early for delivery at a later date|Booking spring stock in January
+Seasonal order|Goods needed only at certain times of year|Beach chairs
+Open order|The vendor offering the best terms fills it|Comparing price and delivery time
+Blanket order|One order covering many different products a business needs|A yearly all-supplies deal`,
+"information-management": `
+#Making sense of data
+Descriptive analytics|Turns past data into useful summaries|Last month's sales report
+Predictive analytics|Uses data to forecast what will happen|Estimating December demand
+Prescriptive analytics|Forecasts and also recommends an action|Suggesting how much to reorder
+Median|The middle value in a sorted list|5 in the set 2, 5, 9
+Mode|The value that appears most often|4 in the set 4, 4, 7`,
+"communications": `
+#Getting the message across
+Feedback|The receiver's response to a message|Asking a question back
+Barrier|Anything that gets in the way of a message|Loud noise
+Channel|The method used to deliver a message|Email
+Setting|Where an exchange takes place|A meeting room
+Active listening|Staying engaged to grasp the speaker's main point|Restating what you heard`,
+"customer-relations": `
+#Keeping customers
+Brand promise|The experience a customer can always expect from a company|Fast, friendly service every visit
+Touchpoint|Any moment a customer interacts with a business|Visiting the website
+Customer lifetime value|Predicted profit from a whole customer relationship|Years of weekly coffee
+Net promoter score|Loyalty measured by willingness to recommend|"Would you tell a friend?"
+Customer loyalty|Ongoing preference for one business|Returning again and again`,
+"market-planning": `
+#Planning the market
+SWOT analysis|Reviews strengths, weaknesses, opportunities and threats|A yearly business checkup
+PEST analysis|Studies political, economic, social and technological forces|Checking new laws and trends
+Target market|The specific group a business aims to attract|Teen athletes
+Geographic segmentation|Grouping customers by location|Coastal vs. inland shoppers
+Psychographic segmentation|Grouping customers by lifestyle and personality|Eco-minded buyers`
 };
 
 const DAY = 86400000;
@@ -152,15 +208,15 @@ function path() {
   const due = all.filter(c => data.cards[c.term] && data.cards[c.term].due <= Date.now());
   const done = steps.filter((s, i) => data.stars[i]).length;
   const nodes = [...steps, { title: "Barn boss: mix of everything", cards: all, boss: true }];
-  if (!view(`<div class="il-top"><b>${done} of ${steps.length} steps cleared</b>
+  if (!view(`<div class="il-bar"><i style="width:${done / steps.length * 100}%"></i></div><div class="il-top"><b>${done} of ${steps.length} steps cleared</b>
     ${due.length ? `<button id="ilDue">Review ${due.length} due</button>` : ""}</div>
     <ol class="il-path">${nodes.map((s, i) => {
       const stars = data.stars[s.boss ? "boss" : i];
       const locked = s.boss ? done < steps.length : i > 0 && !data.stars[i - 1];
-      return `<li style="margin-left:${[0, 36, 72, 36][i % 4]}px">
+      return `<li style="--x:${[0, 1, 2, 1][i % 4]}">
         <button class="il-node ${stars ? "done" : locked ? "locked" : "now"}" data-i="${i}" ${locked ? "disabled" : ""}>
-        <span>${stars ? "✓" : i + 1}</span><div><b>${s.title}</b>
-        <small>${stars ? "★".repeat(stars) + "☆".repeat(3 - stars) : locked ? "Locked" : "Start here"} · ${s.boss ? 10 : s.cards.length} cards</small></div></button></li>`;
+        <span>${stars ? "✓" : !locked ? window.farmIcon?.("goat") || i + 1 : i + 1}</span><div><b>${s.title}</b>
+        <small>${stars ? "★".repeat(stars) + "☆".repeat(3 - stars) : locked ? "Locked" : "Your goat is here"} · ${s.boss ? 10 : s.cards.length} cards</small></div></button></li>`;
     }).join("")}</ol>`)) return;
   document.querySelectorAll(".il-node").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, s = nodes[i];
@@ -197,10 +253,11 @@ function quiz(queue, pool, s, n = 0, streak = 0, misses = 0) {
   document.querySelectorAll(".il-opt").forEach(b => b.onclick = () => {
     const pick = opts[b.dataset.n], ok = pick === c;
     document.querySelectorAll(".il-opt").forEach(x => { x.disabled = true; if (opts[x.dataset.n] === c) x.classList.add("yes"); });
-    if (!ok) { b.classList.add("no"); queue.push(c); }
+    if (ok) window.f4gBurstFrom?.(b, 16 + streak * 6);
+    else { b.classList.add("no"); queue.push(c); }
     // A repeat inside the same run doesn't raise mastery.
     if (queue.indexOf(c) === n) grade(c, ok);
-    $("#ilX").innerHTML = `<p class="il-note">${ok ? "Nice!" : `<b>${pick.term}</b> means: ${pick.def}.<br><b>${c.term}</b> example: ${c.ex}. You'll see this one again.`}</p><button class="il-go" id="ilNext">Continue</button>`;
+    $("#ilX").innerHTML = `<p class="il-note">${ok ? ["Nice!", "Goat behavior!", "You're on a roll!"][Math.min(2, streak)] : `<b>${pick.term}</b> means: ${pick.def}.<br><b>${c.term}</b> example: ${c.ex}. You'll see this one again.`}</p><button class="il-go" id="ilNext">Continue</button>`;
     $("#ilNext").onclick = () => quiz(queue, pool, s, n + 1, ok ? streak + 1 : 0, misses + (ok ? 0 : 1));
   });
 }
@@ -256,4 +313,23 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .il button.il-opt.yes{background:#dcfce7;border-color:#059669}
 .il button.il-opt.no{background:#fee2e2;border-color:#dc2626}
 .il-stars{font-size:40px;color:#f59e0b}
+.il{max-width:760px;margin:0 auto}
+.il button{font-size:16px}
+.il-bar{height:14px;background:#dbeafe;border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.il-bar i{display:block;height:100%;background:linear-gradient(90deg,#167db5,#38bdf8);transition:width .5s}
+.il-path li{margin:30px 0 0 calc(var(--x) * min(120px,9vw))}
+.il button.il-node{gap:22px;font-size:19px}
+.il-node>span{width:104px;height:96px;font-size:36px;box-shadow:0 10px 0 #0f5f8c}
+.il-node.done>span{box-shadow:0 10px 0 #047857}
+.il-node small{font-size:14px;color:#4a6c8c}
+.il-node.now>span{animation:il-hop 1.4s ease-in-out infinite}
+.il-node:not(:disabled):hover>span{filter:brightness(1.12)}
+.il-card{padding:40px;text-align:center;animation:il-in .3s ease}
+.il-card h2{font-size:34px}.il-card h3{font-size:23px}.il-card p{font-size:18px}
+.il button.il-opt{font-size:18px;padding:19px 22px}
+.il-stars{animation:il-in .6s ease}.il-card p.il-stars{font-size:64px}
+@keyframes il-hop{50%{transform:translateY(-9px)}}
+@keyframes il-in{from{opacity:0;transform:scale(.92)}}
+@media(max-width:600px){.il-card{padding:22px}.il-node>span{width:78px;height:72px;font-size:28px}.il button.il-node{font-size:16px;gap:14px}}
+@media(prefers-reduced-motion:reduce){.il *{animation:none!important}}
 </style>`);

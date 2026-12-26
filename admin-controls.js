@@ -211,3 +211,5 @@ document.addEventListener("click", async e => {
 })();
 
 onAuthStateChanged(auth, user => { if (user) load(); else $("#f4gAdmin")?.remove(); });
+
+import "./membership.js";

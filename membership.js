@@ -16,15 +16,30 @@ const ROLES = {
   leader: ["Farm Leader", "Chapter officers and student leaders", 2],
   mentor: ["Farm Mentor", "Chapter advisors (needs approval)", 3]
 };
-// [tab id, sidebar label, minimum level, topics]
+// [tab id, label, minimum level, intro, [topic, description]]
 const SECTIONS = [
-  ["chapterLeadership", "Chapter Leadership", 2, ["MiniCon and conference planning", "Chapter meeting planning",
-    "Fundraising and sponsorship", "Chapter marketing and social media", "Member recruitment and engagement",
-    "Officer team development", "Planning templates and calendars"]],
-  ["advisorResources", "Advisor Resources", 3, ["Advisor onboarding", "Chapter management",
-    "Officer selection and transition", "Annual chapter planning", "Budgeting and financial management",
-    "Student leadership development", "Advisor-specific DECA resources"]]
+  ["leadershipResources", "Leadership Resources", 2, "Grow your officer team and your members.", [
+    ["Officer team development", "Set roles, run officer meetings and work as one team."],
+    ["Member recruitment and engagement", "Bring new members in and keep them involved."],
+    ["MiniCon and conference planning", "Plan schedules, judges, rooms and volunteers."]]],
+  ["chapterResources", "Chapter Resources", 2, "Everything for running your chapter day to day.", [
+    ["Chapter meetings", "Plan agendas and activities people show up for."],
+    ["Fundraising and sponsorship", "Raise money and reach out to sponsors."],
+    ["Marketing and social media", "Promote your chapter and events."],
+    ["Templates and calendars", "Map out your chapter year."]]],
+  ["advisorResources", "Advisor Resources", 3, "Support for DECA chapter advisors.", [
+    ["Advisor onboarding", "Getting started as an advisor."],
+    ["Chapter management", "Oversee chapter operations."],
+    ["Officer selection and transition", "Choose officers and hand off roles."],
+    ["Annual planning", "Set the year's goals and timeline."],
+    ["Budgeting and finance", "Manage chapter money."],
+    ["Student leadership development", "Coach your student leaders."],
+    ["Advisor DECA resources", "DECA materials for advisors."]]]
 ];
+const SCHOLAR = ["courses", "roleplays", "practiceExams", "planner", "speakers", "challenge", "krillion", "games"];
+const cards = (topics, tab) => `<div class="mb-grid">${topics.map(([t, d]) =>
+  `<button type="button" class="mb-tile" ${tab ? `data-tab="${tab}"` : "disabled"}><b>${t}</b><span>${d}</span><em>Coming soon</em></button>`).join("")}</div>`;
+const hero = (title, text) => `<div class="mb-hero"><h2>${title}</h2><p>${text}</p></div>`;
 let me = null, mentors = { uids: [], declined: {} };
 
 const pending = () => me?.role === "mentor" && !mentors.uids.includes(auth.currentUser.uid);
@@ -36,7 +51,14 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   .mb-card h3{margin-bottom:6px}.mb-card p{color:#4a6c8c;font-size:14px;line-height:1.5;margin-bottom:12px}
   .mb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
   .mb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-  .mb-grid .mb-card{margin:0}
+  .mb-hero{background:linear-gradient(135deg,#0a1a2b,#167db5);color:#fff;border-radius:24px;padding:30px 32px;margin-bottom:18px}
+  .mb-hero h2{font-size:30px;margin-bottom:6px;color:#fff}.mb-hero p{opacity:.9}
+  #mbCard{margin-bottom:24px}
+  .mb-h{margin:22px 0 12px;font-size:20px}
+  .mb-tile{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;background:#fff;border:1px solid #e2e8f0;border-top:5px solid #167db5;border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(15,95,140,.1);color:#0a1a2b;cursor:pointer}
+  .mb-tile:disabled{cursor:default}.mb-tile:not(:disabled):hover{transform:translateY(-4px)}
+  .mb-tile b{font-size:17px}.mb-tile span{font-size:13.5px;color:#4a6c8c;line-height:1.5}
+  .mb-tile em{font-style:normal;font-size:11px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:99px;padding:3px 10px;align-self:flex-start}
   .mb-over{position:fixed;inset:0;z-index:9700;background:rgba(10,26,43,.6);display:flex;overflow:auto;padding:16px}
   .mb-box{margin:auto;width:100%;max-width:460px;background:#fff;border-radius:24px;padding:28px}
   .mb-opt{display:flex;gap:12px;border:2px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
@@ -44,16 +66,35 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   .mb-box input[type=text]{width:100%;padding:12px;margin:6px 0;border:2px solid #e2e8f0;border-radius:12px;font:inherit;font-size:16px}
 </style>`);
 
+function group(id, label) {
+  const g = document.createElement("div");
+  g.className = "nav-group"; g.id = id;
+  g.innerHTML = `<button type="button" class="nav-group-btn" aria-expanded="false">${label}
+    <svg class="nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="nav-sub"><div class="nav-sub-inner"></div></div>`;
+  const btn = g.firstElementChild;
+  btn.onclick = () => btn.setAttribute("aria-expanded", g.classList.toggle("open"));
+  document.querySelector("#portal .sidebar-nav").insertBefore(g, $("group-profile"));
+  return g;
+}
+
 function build() {
   if ($("mbCard")) return;
-  const nav = document.querySelector("#portal .sidebar-nav");
-  SECTIONS.forEach(([id, label, , topics]) => {
-    nav.insertBefore(Object.assign(document.createElement("button"), {
-      id: `nav-${id}`, className: "nav-btn hidden", textContent: label, onclick: () => window.showTab(id)
-    }), $("nav-advisor"));
-    $("mainContent").insertAdjacentHTML("beforeend", `<div id="${id}" class="tab-content hidden"><h1>${label}</h1>
-      <p class="page-sub">Guides are on the way.</p><div class="mb-grid">${topics.map(t =>
-      `<div class="mb-card"><h3>${t}</h3><p>Coming soon</p></div>`).join("")}</div></div>`);
+  const scholar = group("group-scholar", "Farm Scholar"), leader = group("group-leader", "Farm Leader"),
+    mentor = group("group-mentor", "Farm Mentor");
+  // Move the existing buttons, so their ids and clicks keep working.
+  SCHOLAR.forEach(t => {
+    const b = $(`nav-${t}`);
+    if (b) { b.classList.add("nav-sub-btn"); scholar.querySelector(".nav-sub-inner").appendChild(b); }
+  });
+  ["group-practice", "group-play"].forEach(id => $(id)?.style.setProperty("display", "none"));
+  scholar.firstElementChild.click();
+  SECTIONS.forEach(([id, label, min, intro, topics]) => {
+    (min === 2 ? leader : mentor).querySelector(".nav-sub-inner").appendChild(Object.assign(document.createElement("button"), {
+      id: `nav-${id}`, type: "button", className: "nav-btn nav-sub-btn", textContent: label, onclick: () => window.showTab(id)
+    }));
+    $("mainContent").insertAdjacentHTML("beforeend",
+      `<div id="${id}" class="tab-content hidden">${hero(label, intro)}${cards(topics)}</div>`);
   });
   document.querySelector("#dashboard .dash-header").insertAdjacentHTML("afterend", `<div id="mbCard"></div>`);
   document.querySelector("#profile .profile-card").insertAdjacentHTML("afterend", `<div id="mbProfile"></div>`);
@@ -61,19 +102,21 @@ function build() {
 
 function render() {
   build();
+  $("group-leader").style.display = level() >= 2 ? "" : "none";
+  $("group-mentor").style.display = level() >= 3 ? "" : "none";
   SECTIONS.forEach(([id, , min]) => {
-    $(`nav-${id}`).classList.toggle("hidden", level() < min);
+    $(`nav-${id}`).classList.remove("hidden");
     if (level() < min && $(id).classList.contains("active")) window.showTab("dashboard");
   });
-  const links = [["courses", "Courses"], ["roleplays", "Roleplays"], ["planner", "Study Planner"],
-    ...SECTIONS.filter(s => level() >= s[2])];
-  $("mbCard").innerHTML = `<div class="mb-card"><h3>${ROLES[effective()][0]} dashboard</h3>
-    ${me && pending() ? `<p>Your Farm Mentor request is waiting for approval. You have Scholar access for now.</p>` : ""}
-    <div class="mb-row">${links.map(([id, label]) =>
-      `<button class="admin-btn-sm" data-tab="${id}">${label}</button>`).join("")}</div></div>`;
+  const wait = me && pending() ? " Your Farm Mentor request is waiting for approval." : "";
+  const text = ["Courses and practice for your next competition.", "Lead your team and run your chapter.",
+    "Guide your officers and support your chapter."][level() - 1];
+  $("mbCard").innerHTML = hero(`${ROLES[isAdmin() ? "mentor" : effective()][0]} dashboard`, text + wait)
+    + SECTIONS.filter(x => level() >= x[2]).map(([id, label, , , topics]) =>
+      `<h3 class="mb-h">${label}</h3>${cards(topics, id)}`).join("");
   $("mbCard").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => window.showTab(b.dataset.tab));
   $("mbProfile").innerHTML = `<div class="mb-card"><h3>Membership: ${ROLES[effective()][0]}</h3>
-    <p>${esc([me?.school, me?.chapter].filter(Boolean).join(" · ") || "No school or chapter added yet.")}</p>
+    <p>${esc(me?.chapter || "No DECA chapter added yet.")}</p>
     <div class="mb-row"><button class="admin-btn-sm" id="mbChange">Change membership</button>
     ${isAdmin() ? `<button class="admin-btn-sm ghost" id="mbReview">Review mentor requests</button>` : ""}</div>
     <div id="mbList"></div></div>`;
@@ -88,8 +131,7 @@ function choose(canClose) {
     ${Object.entries(ROLES).map(([k, [name, who]]) => `<label class="mb-opt">
       <input type="radio" name="role" value="${k}" ${(me?.role || "scholar") === k ? "checked" : ""}>
       <span><b>${name}</b><small>${who}</small></span></label>`).join("")}
-    <input type="text" name="school" placeholder="School" maxlength="80" required value="${esc(me?.school)}">
-    <input type="text" name="chapter" placeholder="DECA chapter" maxlength="80" required value="${esc(me?.chapter)}">
+    <input type="text" name="chapter" placeholder="School / DECA chapter" maxlength="80" required value="${esc(me?.chapter || me?.school)}">
     <p class="mb-err" role="alert"></p>
     <div class="mb-row"><button class="btn-primary">Save</button>
     <button type="button" class="admin-btn-sm ghost" data-close ${canClose ? "" : "hidden"}>Cancel</button></div></form>`;
@@ -99,7 +141,7 @@ function choose(canClose) {
   form.onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(form), user = auth.currentUser;
-    const next = { role: f.get("role"), school: f.get("school").trim(), chapter: f.get("chapter").trim(),
+    const next = { role: f.get("role"), chapter: f.get("chapter").trim(),
       updatedAt: new Date().toISOString() };
     try {
       await setDoc(ref(user.uid), next);
@@ -121,7 +163,7 @@ async function review() {
     const users = (await getDocs(collection(db, "users"))).docs;
     const rows = (await Promise.all(users.map(async u => ({ id: u.id, ...u.data(), m: (await getDoc(ref(u.id))).data() }))))
       .filter(u => mentors.uids.includes(u.id) || (u.m?.role === "mentor" && mentors.declined[u.id] !== u.m.updatedAt));
-    list.innerHTML = rows.map(u => `<div class="mb-row"><span>${esc(u.displayName)} (${esc(u.email)}) · ${esc(u.m?.school)}</span>
+    list.innerHTML = rows.map(u => `<div class="mb-row"><span>${esc(u.displayName)} (${esc(u.email)}) · ${esc(u.m?.chapter)}</span>
       ${mentors.uids.includes(u.id) ? `<button class="admin-btn-sm danger" data-id="${u.id}" data-do="no">Remove mentor</button>`
         : `<button class="admin-btn-sm" data-id="${u.id}" data-do="yes">Approve</button>
            <button class="admin-btn-sm ghost" data-id="${u.id}" data-do="no">Decline</button>`}</div>`).join("")

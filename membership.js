@@ -5,6 +5,8 @@ import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/
 import { getFirestore, doc, getDoc, setDoc, getDocs, collection }
   from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
+import { openMinicon } from "./minicon.js";
+
 const auth = getAuth(getApp()), db = getFirestore(getApp());
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -21,7 +23,7 @@ const SECTIONS = [
   ["leadershipResources", "Leadership Resources", 2, "Grow your officer team and your members.", [
     ["Officer team development", "Set roles, run officer meetings and work as one team."],
     ["Member recruitment and engagement", "Bring new members in and keep them involved."],
-    ["MiniCon and conference planning", "Plan schedules, judges, rooms and volunteers."]]],
+    ["MiniCon and conference planning", "Step-by-step guide with editable templates.", "minicon"]]],
   ["chapterResources", "Chapter Resources", 2, "Everything for running your chapter day to day.", [
     ["Chapter meetings", "Plan agendas and activities people show up for."],
     ["Fundraising and sponsorship", "Raise money and reach out to sponsors."],
@@ -37,8 +39,8 @@ const SECTIONS = [
     ["Advisor DECA resources", "DECA materials for advisors."]]]
 ];
 const SCHOLAR = ["courses", "roleplays", "practiceExams", "planner", "speakers", "challenge", "krillion", "games"];
-const cards = (topics, tab) => `<div class="mb-grid">${topics.map(([t, d]) =>
-  `<button type="button" class="mb-tile" ${tab ? `data-tab="${tab}"` : "disabled"}><b>${t}</b><span>${d}</span><em>Coming soon</em></button>`).join("")}</div>`;
+const cards = (topics, tab) => `<div class="mb-grid">${topics.map(([t, d, page]) =>
+  `<button type="button" class="mb-tile" ${page || tab ? `data-tab="${page || tab}"` : "disabled"}><b>${t}</b><span>${d}</span><em>${page ? "Open guide" : "Coming soon"}</em></button>`).join("")}</div>`;
 const hero = (title, text) => `<div class="mb-hero"><h2>${title}</h2><p>${text}</p></div>`;
 let me = null, mentors = { uids: [], declined: {} };
 
@@ -106,7 +108,7 @@ function render() {
   $("group-mentor").style.display = level() >= 3 ? "" : "none";
   SECTIONS.forEach(([id, , min]) => {
     $(`nav-${id}`).classList.remove("hidden");
-    if (level() < min && $(id).classList.contains("active")) window.showTab("dashboard");
+    if (level() < min && ($(id).classList.contains("active") || $("minicon")?.classList.contains("active"))) window.showTab("dashboard");
   });
   const wait = me && pending() ? " Your Farm Mentor request is waiting for approval." : "";
   const text = ["Courses and practice for your next competition.", "Lead your team and run your chapter.",
@@ -115,6 +117,7 @@ function render() {
     + SECTIONS.filter(x => level() >= x[2]).map(([id, label, , , topics]) =>
       `<h3 class="mb-h">${label}</h3>${cards(topics, id)}`).join("");
   $("mbCard").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => window.showTab(b.dataset.tab));
+  document.querySelectorAll('[data-tab="minicon"]').forEach(b => b.onclick = openMinicon);
   $("mbProfile").innerHTML = `<div class="mb-card"><h3>Membership: ${ROLES[effective()][0]}</h3>
     <p>${esc(me?.chapter || "No DECA chapter added yet.")}</p>
     <div class="mb-row"><button class="admin-btn-sm" id="mbChange">Change membership</button>
